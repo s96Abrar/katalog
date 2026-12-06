@@ -2,7 +2,7 @@ use std::fs::{self, File};
 use std::io::{self, BufWriter, ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
 
-use anyhow::{anyhow, bail, Context};
+use anyhow::{bail, Context};
 use clap::{Parser, ValueEnum};
 use tempfile::NamedTempFile;
 
@@ -156,7 +156,7 @@ fn read_input(path: &Path) -> anyhow::Result<Vec<Bookmark>> {
         detect::Format::FirefoxJson => readers::firefox_json::read_json(&bytes),
         detect::Format::FirefoxLz4 => readers::firefox_json::read_lz4(&bytes),
         detect::Format::FirefoxSqlite => readers::firefox_sqlite::read(&bytes, path),
-        other => Err(anyhow!("{other:?} not supported yet")),
+        detect::Format::Safari => readers::safari::read(&bytes),
     };
     parsed.with_context(|| path.display().to_string())
 }
