@@ -8,7 +8,7 @@ use super::taxonomy::{CATEGORIES, UNCATEGORIZED};
 use crate::model::Bookmark;
 
 /// Abstain when the best category score is below this. Calibrated in IP-11c.
-pub const MIN_SCORE: f32 = 0.0;
+pub const MIN_SCORE: f32 = 0.50;
 /// Abstain when best minus second-best is below this. Calibrated in IP-11c.
 pub const MIN_MARGIN: f32 = 0.0;
 
@@ -75,7 +75,7 @@ pub fn classify(
     min_score: f32,
     min_margin: f32,
 ) -> anyhow::Result<Vec<&'static str>> {
-    let vecs = e.embed(texts)?;
+    let vecs = e.embed_queries(texts)?;
     Ok(vecs
         .iter()
         .map(|v| {
@@ -87,6 +87,10 @@ pub fn classify(
         })
         .collect())
 }
+
+/// bge-small's documented instruction for short queries matched against passages
+/// (here: bookmark text against category descriptions).
+pub const QUERY_PREFIX: &str = "Represent this sentence for searching relevant passages: ";
 
 pub struct Embedder {
     model: BertModel,
@@ -109,6 +113,12 @@ impl Embedder {
         }))
         .map_err(anyhow::Error::msg)?;
         Ok(Self { model, tok })
+    }
+
+    /// `embed` with `QUERY_PREFIX` prepended to every text.
+    pub fn embed_queries(&self, texts: &[String]) -> anyhow::Result<Vec<Vec<f32>>> {
+        let q: Vec<String> = texts.iter().map(|t| format!("{QUERY_PREFIX}{t}")).collect();
+        self.embed(&q)
     }
 
     /// L2-normalised CLS embeddings, one per text.

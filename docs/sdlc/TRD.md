@@ -137,6 +137,7 @@ A Chromium JSON root folder name is never part of the path except via this table
 3. **Model** (`embed.rs`), unless `--no-model`, for bookmarks without a rule match:
    - Text: `"{title} | {host} {path words} | {last folder name}"` (path words: split path on `/-_.` and drop pure numbers), tokenizer truncation 64.
    - Category vectors: embed `"{name}: {description}"` once per run.
+   - Bookmark texts get bge's query instruction prepended (`Represent this sentence for searching relevant passages: `); category texts don't.
    - Batches of 64; CLS pooling; L2-normalise; cosine = dot product.
    - Abstain rule: best < `MIN_SCORE` or best − second < `MIN_MARGIN` → `Uncategorized`. Both are `pub const` in `embed.rs`, calibrated by the eval (IP-11c). Probe data: correct matches 0.55–0.71, junk 0.63 vs 0.58 second, so the margin matters more than the absolute score.
    - Progress on stderr when TTY: `\rcategorising 640/3597`.

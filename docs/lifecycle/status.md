@@ -16,8 +16,25 @@ Updated: 2026-12-06   Environment tested: —   Edge: n/a (no server)
 | Edge, WAF, DDoS | orchestrator Phase 5 | n/a | | | | No server; deployment = GitHub Releases (docs/ops/release-plan.md) |
 
 ## Performance (NFR-PERF-1)
-- Parse + dedupe 10k: —
-- Categorise 10k (model, release build): —
+Measured 2026-12-07, release build, Apple Silicon laptop CPU (`tests/eval.rs::perf_10k`):
+- Dedupe 10k: 0.007 s (budget < 1 s) ✅
+- Categorise 10k end-to-end with the model (load + embed + classify): 39.5 s (budget < 90 s) ✅
+
+## Categorisation eval (G-3)
+Eval set: 217 of the owner's real bookmarks (untracked, ADR-12); rules cover 28, model handles 189.
+- Rules-only baseline: lenient 20.7%, strict 17.1%
+- **Rules + model, `MIN_SCORE` 0.50, `MIN_MARGIN` 0.00: lenient 77.9% (169/217), strict 61.8% (134/217)** ✅ (target lenient ≥ 75%)
+
+| MIN_SCORE | MIN_MARGIN | lenient | strict |
+|-----------|------------|---------|--------|
+| 0.50 | 0.00 | 77.9% | 61.8% |
+| 0.45 | 0.00 | 77.9% | 61.8% |
+| 0.40 | 0.00 | 77.9% | 61.8% |
+| 0.00 | 0.00 | 77.9% | 61.8% |
+| 0.55 | 0.00 | 71.9% | 57.1% |
+
+History (for honesty about selection on the eval set): first run without a query instruction reached lenient 73.7% / strict 58.5% and stopped at the gate. One method change was then made, not tuned: bge-small's documented query instruction (`Represent this sentence for searching relevant passages: `) prepended to bookmark texts. No labels, taxonomy or rules were changed. The margin rule never helped on this set; it stays at 0.00.
+Main remaining confusions: AI vs DevOps & Cloud / Development on GitHub repos, Shopping vs Food & Cooking for food shops.
 
 ## Launch decision
 Not ready. Reason: not built.
