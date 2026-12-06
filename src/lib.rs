@@ -152,6 +152,7 @@ fn read_input(path: &Path) -> anyhow::Result<Vec<Bookmark>> {
     let format = detect::sniff(&bytes, path)?;
     let parsed = match format {
         detect::Format::Html => readers::html::read(&String::from_utf8_lossy(&bytes)),
+        detect::Format::Chrome => readers::chrome::read(&bytes),
         other => Err(anyhow!("{other:?} not supported yet")),
     };
     parsed.with_context(|| path.display().to_string())
