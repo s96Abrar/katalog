@@ -57,6 +57,7 @@ fn no_args_exits_two() {
 #[test]
 fn html_fixture_to_json_stdout() {
     let out = katalog()
+        .arg("--no-model")
         .arg(fixture("chrome_export.html"))
         .assert()
         .success()
@@ -69,6 +70,7 @@ fn html_fixture_to_json_stdout() {
 #[test]
 fn default_group_categorises_by_rules_and_sorts() {
     let out = katalog()
+        .arg("--no-model")
         .arg(fixture("chrome_export.html"))
         .assert()
         .success()
@@ -112,6 +114,7 @@ fn content_is_sniffed_not_extension() {
     let copy = dir.join("x.txt");
     fs::copy(fixture("chrome_export.html"), &copy).unwrap();
     let out = katalog()
+        .arg("--no-model")
         .arg(&copy)
         .assert()
         .success()
@@ -182,6 +185,7 @@ fn existing_output_without_force_is_refused_and_untouched() {
     let out = dir.join("out.json");
     fs::write(&out, "keep me").unwrap();
     katalog()
+        .arg("--no-model")
         .arg("-o")
         .arg(&out)
         .arg(fixture("chrome_export.html"))
@@ -200,6 +204,7 @@ fn force_overwrites_existing_output() {
     let out = dir.join("out.json");
     fs::write(&out, "old").unwrap();
     katalog()
+        .arg("--no-model")
         .arg("--force")
         .arg("-o")
         .arg(&out)

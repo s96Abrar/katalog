@@ -1,5 +1,5 @@
 use katalog::categorize::download;
-use katalog::categorize::embed::Embedder;
+use katalog::categorize::embed::{category_vectors, Embedder};
 
 fn embedder() -> Embedder {
     Embedder::new(download::load_files().expect("model files")).expect("embedder")
@@ -51,4 +51,21 @@ fn related_text_scores_higher() {
 fn empty_input_gives_empty_output() {
     let e = embedder();
     assert!(e.embed(&[]).unwrap().is_empty());
+}
+
+#[test]
+#[ignore = "needs the embedding model (downloads ~133 MB on first run)"]
+fn classify_picks_expected_categories() {
+    use katalog::categorize::embed::classify;
+    let e = embedder();
+    let texts: Vec<String> = [
+        "Rust programming language | rust-lang.org learn | Dev",
+        "Chocolate cake recipe | recipes.example cake | Food",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .collect();
+    let cats = category_vectors(&e).unwrap();
+    let got = classify(&e, &cats, &texts, 0.0, 0.0).unwrap();
+    assert_eq!(got, ["Development", "Food & Cooking"]);
 }

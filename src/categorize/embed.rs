@@ -2,6 +2,91 @@ use candle_core::{DType, Device, Tensor};
 use candle_nn::VarBuilder;
 use candle_transformers::models::bert::{BertModel, Config};
 use tokenizers::{PaddingParams, PaddingStrategy, Tokenizer, TruncationParams};
+use url::Url;
+
+use super::taxonomy::{CATEGORIES, UNCATEGORIZED};
+use crate::model::Bookmark;
+
+/// Abstain when the best category score is below this. Calibrated in IP-11c.
+pub const MIN_SCORE: f32 = 0.0;
+/// Abstain when best minus second-best is below this. Calibrated in IP-11c.
+pub const MIN_MARGIN: f32 = 0.0;
+
+/// Text fed to the model: `"{title} | {host} {path words} | {last folder name}"`.
+pub fn bookmark_text(b: &Bookmark) -> String {
+    let folder = b.folder.last().map_or("", String::as_str);
+    format!("{} | {} | {}", b.title, location(&b.url), folder)
+}
+
+/// `host path-words`, or the raw URL when it has no host or does not parse.
+fn location(url: &str) -> String {
+    let Ok(u) = Url::parse(url) else {
+        return url.to_string();
+    };
+    let Some(host) = u.host_str() else {
+        return url.to_string();
+    };
+    let host = host.strip_prefix("www.").unwrap_or(host);
+    let words = u
+        .path()
+        .split(['/', '-', '_', '.'])
+        .filter(|w| !w.is_empty() && !w.bytes().all(|c| c.is_ascii_digit()));
+    std::iter::once(host)
+        .chain(words)
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Index of the best score, or `None` when it is below `min_score` or
+/// within `min_margin` of the runner-up. Ties go to the lower index.
+pub fn pick(scores: &[f32], min_score: f32, min_margin: f32) -> Option<usize> {
+    let mut best = (usize::MAX, f32::NEG_INFINITY);
+    let mut second = f32::NEG_INFINITY;
+    for (i, &s) in scores.iter().enumerate() {
+        if s > best.1 {
+            second = best.1;
+            best = (i, s);
+        } else if s > second {
+            second = s;
+        }
+    }
+    let (i, top) = best;
+    if i == usize::MAX || top < min_score || top - second < min_margin {
+        None
+    } else {
+        Some(i)
+    }
+}
+
+/// Category per text: argmax cosine over the taxonomy, or `Uncategorized` on abstain.
+/// Embeds `"{name}: {description}"` for every taxonomy category, in `CATEGORIES` order.
+pub fn category_vectors(e: &Embedder) -> anyhow::Result<Vec<Vec<f32>>> {
+    let names: Vec<String> = CATEGORIES
+        .iter()
+        .map(|(n, d)| format!("{n}: {d}"))
+        .collect();
+    e.embed(&names)
+}
+
+pub fn classify(
+    e: &Embedder,
+    cats: &[Vec<f32>],
+    texts: &[String],
+    min_score: f32,
+    min_margin: f32,
+) -> anyhow::Result<Vec<&'static str>> {
+    let vecs = e.embed(texts)?;
+    Ok(vecs
+        .iter()
+        .map(|v| {
+            let scores: Vec<f32> = cats
+                .iter()
+                .map(|c| v.iter().zip(c).map(|(x, y)| x * y).sum())
+                .collect();
+            pick(&scores, min_score, min_margin).map_or(UNCATEGORIZED, |i| CATEGORIES[i].0)
+        })
+        .collect())
+}
 
 pub struct Embedder {
     model: BertModel,
@@ -47,5 +132,72 @@ impl Embedder {
             out.extend(norm.to_vec2::<f32>()?);
         }
         Ok(out)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn bm(url: &str, title: &str, folder: &[&str]) -> Bookmark {
+        Bookmark {
+            url: url.into(),
+            title: title.into(),
+            folder: folder.iter().map(|s| s.to_string()).collect(),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn bookmark_text_splits_path_drops_numbers_strips_www() {
+        let b = bm(
+            "https://www.rust-lang.org/learn/2024/get_started.html",
+            "Learn",
+            &["Toolbar", "Dev"],
+        );
+        assert_eq!(
+            bookmark_text(&b),
+            "Learn | rust-lang.org learn get started html | Dev"
+        );
+    }
+
+    #[test]
+    fn bookmark_text_without_path_or_folder() {
+        let b = bm("https://example.com/", "Home", &[]);
+        assert_eq!(bookmark_text(&b), "Home | example.com | ");
+    }
+
+    #[test]
+    fn bookmark_text_unparseable_uses_raw_url() {
+        let b = bm("not a url", "Odd", &["Other"]);
+        assert_eq!(bookmark_text(&b), "Odd | not a url | Other");
+    }
+
+    #[test]
+    fn pick_argmax() {
+        assert_eq!(pick(&[0.1, 0.9, 0.5], 0.0, 0.0), Some(1));
+    }
+
+    #[test]
+    fn pick_below_min_score_abstains() {
+        assert_eq!(pick(&[0.3, 0.4], 0.5, 0.0), None);
+        assert_eq!(pick(&[0.5], 0.5, 0.0), Some(0));
+    }
+
+    #[test]
+    fn pick_small_margin_abstains() {
+        assert_eq!(pick(&[0.63, 0.58], 0.0, 0.1), None);
+        assert_eq!(pick(&[0.63, 0.58], 0.0, 0.05), Some(0));
+    }
+
+    #[test]
+    fn pick_ties_go_to_lower_index() {
+        assert_eq!(pick(&[0.5, 0.5], 0.0, 0.0), Some(0));
+        assert_eq!(pick(&[0.5, 0.5], 0.0, 0.01), None);
+    }
+
+    #[test]
+    fn pick_empty_is_none() {
+        assert_eq!(pick(&[], 0.0, 0.0), None);
     }
 }
