@@ -8,6 +8,7 @@ use tempfile::NamedTempFile;
 
 use model::Bookmark;
 
+pub mod dedupe;
 pub mod detect;
 pub mod model;
 pub mod readers;
@@ -67,10 +68,13 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
             bail!("output is also an input: {}", path.display());
         }
     }
-    let mut bookmarks = Vec::new();
+    let mut all = Vec::new();
     for path in &args.inputs {
-        bookmarks.extend(read_input(path)?);
+        all.extend(read_input(path)?);
     }
+    // Counts (merged/skipped/bookmarklets) feed the summary step.
+    let deduped = dedupe::dedupe(all);
+    let mut bookmarks = deduped.bookmarks;
     let by_category = args.group == Group::Category;
     if by_category {
         for b in &mut bookmarks {
