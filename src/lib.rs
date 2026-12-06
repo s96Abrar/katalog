@@ -3,6 +3,8 @@ use std::path::PathBuf;
 use clap::{Parser, ValueEnum};
 
 pub mod model;
+pub mod readers;
+pub mod writers;
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
 pub enum Format {
