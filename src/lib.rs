@@ -155,6 +155,7 @@ fn read_input(path: &Path) -> anyhow::Result<Vec<Bookmark>> {
         detect::Format::Chrome => readers::chrome::read(&bytes),
         detect::Format::FirefoxJson => readers::firefox_json::read_json(&bytes),
         detect::Format::FirefoxLz4 => readers::firefox_json::read_lz4(&bytes),
+        detect::Format::FirefoxSqlite => readers::firefox_sqlite::read(&bytes, path),
         other => Err(anyhow!("{other:?} not supported yet")),
     };
     parsed.with_context(|| path.display().to_string())
