@@ -8,6 +8,7 @@ use tempfile::NamedTempFile;
 
 use model::Bookmark;
 
+pub mod categorize;
 pub mod dedupe;
 pub mod detect;
 pub mod model;
@@ -60,7 +61,6 @@ pub struct Args {
 }
 
 const LIMIT: u64 = 256 * 1024 * 1024;
-const UNCATEGORIZED: &str = "Uncategorized";
 
 pub fn run(args: &Args) -> anyhow::Result<()> {
     if let Some(path) = &args.output {
@@ -77,9 +77,7 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
     let mut bookmarks = deduped.bookmarks;
     let by_category = args.group == Group::Category;
     if by_category {
-        for b in &mut bookmarks {
-            b.category = Some(UNCATEGORIZED.into());
-        }
+        categorize::categorize(&mut bookmarks, !args.no_model)?;
         bookmarks.sort_by_key(|b| (b.category.clone(), b.title.to_lowercase(), b.url.clone()));
     }
     let html = match args.format {

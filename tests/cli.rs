@@ -67,7 +67,7 @@ fn html_fixture_to_json_stdout() {
 }
 
 #[test]
-fn default_group_puts_everything_in_uncategorized_sorted() {
+fn default_group_categorises_by_rules_and_sorts() {
     let out = katalog()
         .arg(fixture("chrome_export.html"))
         .assert()
@@ -77,12 +77,13 @@ fn default_group_puts_everything_in_uncategorized_sorted() {
         .clone();
     let got = json_bookmarks(&out);
     assert!(!got.is_empty());
-    assert!(got
-        .iter()
-        .all(|b| b.category.as_deref() == Some("Uncategorized")));
+    for b in &got {
+        let want = katalog::categorize::rules::by_domain(&b.url).unwrap_or("Uncategorized");
+        assert_eq!(b.category.as_deref(), Some(want), "{}", b.url);
+    }
     let keys: Vec<_> = got
         .iter()
-        .map(|b| (b.title.to_lowercase(), b.url.clone()))
+        .map(|b| (b.category.clone(), b.title.to_lowercase(), b.url.clone()))
         .collect();
     assert!(keys.windows(2).all(|w| w[0] <= w[1]));
 }
