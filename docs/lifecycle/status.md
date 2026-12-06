@@ -1,13 +1,13 @@
 # Lifecycle Status: Katalog 0.1.0 (local CLI, offline)
-Updated: 2026-12-06   Environment tested: —   Edge: n/a (no server)
+Updated: 2026-12-07   Environment tested: local macOS (Apple Silicon), release build   Edge: n/a (no server)
 
 | Area | Skill / phase | Last run | Blockers | Should-fix | Open | Report |
 |------|---------------|----------|----------|------------|------|--------|
 | Positioning | pre-launch-icp-research | skipped | n/a | | | Personal OSS tool; user is the customer (PRD header) |
 | SDLC documents | orchestrator Phases 1–2 | 2026-12-06 | | | | docs/sdlc/ (PRD 0.2, TRD 0.2, flow 0.2, brief 0.2, plan 0.2) |
 | Plan review council | 4 reviewers (Rust feasibility, formats/data loss, simplicity/scope, security/release) | 2026-12-06 | 0 open (11 raised, all fixed in docs v0.2) | 0 open | Q-1 repo visibility | docs v0.2 changelogs |
-| Traceability | orchestrator | 2026-12-06 | | | | docs/sdlc/traceability.md |
-| Ship check (applicable items: secrets, input validation, deps) | vibe-app-security-check | — | | | | IP-14 |
+| Traceability | orchestrator | 2026-12-07 | 0 | 0 | NFR-PORT-1 pending CI | docs/sdlc/traceability.md |
+| Ship check (applicable items: secrets, input validation, deps) | vibe-app-security-check (#4, #6, #10) | 2026-12-07 | 0 | 0 | | No secrets in tree/history; size/depth limits + malformed tests per reader; `cargo deny` advisories + licences ok; owner bookmark data absent from tree and history (grep) |
 | Transport, identity, device storage | secure-app-server-comm | n/a | | | | Only outbound call is pinned, hash-verified model download |
 | DAST + authz matrix | security-self-test | n/a | | | | No server; CI `cargo deny` covers phase 3 intent |
 | Data, vendors, rights | launch-data-protection-audit | n/a (light) | | | | No user data leaves machine; TRD §3, §7 |
@@ -36,5 +36,11 @@ Eval set: 217 of the owner's real bookmarks (untracked, ADR-12); rules cover 28,
 History (for honesty about selection on the eval set): first run without a query instruction reached lenient 73.7% / strict 58.5% and stopped at the gate. One method change was then made, not tuned: bge-small's documented query instruction (`Represent this sentence for searching relevant passages: `) prepended to bookmark texts. No labels, taxonomy or rules were changed. The margin rule never helped on this set; it stays at 0.00.
 Main remaining confusions: AI vs DevOps & Cloud / Development on GitHub repos, Shopping vs Food & Cooking for food shops.
 
+## Build log
+IP-00 … IP-13 implemented (Claude Haiku per step, reviewed and committed one commit per step). Reviewer fixes on top of implementer output: Firefox zero `dateAdded` → None (IP-05), `apt-get update` in CI (IP-10), category vectors embedded once (IP-11b), bge query instruction (IP-11c), README skip-list correction (IP-12).
+
 ## Launch decision
-Not ready. Reason: not built.
+Not ready for a tag. Open:
+- Q-1: repo still **private**. Make it public before pushing (ARM runner, attestations, public install.sh).
+- NFR-PORT-1: release `workflow_dispatch` dry run on 4 targets not yet run (needs push).
+- G-4: owner imports an HTML output into Chrome, Firefox and Safari once.
