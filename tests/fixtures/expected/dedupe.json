@@ -1,0 +1,284 @@
+{
+  "bookmarks": [
+    {
+      "url": "https://example.com/page",
+      "title": "Example Page",
+      "added": 1700000050,
+      "tags": [
+        "a"
+      ],
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://www.rust-lang.org/learn",
+      "title": "Learn Rust",
+      "tags": [
+        "rust"
+      ],
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://news.site/a?utm_source=x&utm_medium=y",
+      "title": "News A",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://shop.test/p?id=5&color=red",
+      "title": "P red",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://blog.test/post?fbclid=abc",
+      "title": "Post!",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://docs.test/guide#",
+      "title": "Guide",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://docs.test/x#:~:text=hello",
+      "title": "X",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "HTTPS://Example.ORG/Path",
+      "title": "Org",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=abc&si=XYZ",
+      "title": "Video",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://example.net:443/a",
+      "title": "Net",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "javascript:alert(1)",
+      "title": "BM",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://ex.com/a?srsltid=1&q=2",
+      "title": "Q",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://github.com/o/r/blob/main/f.rs#L10",
+      "title": "L10",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://github.com/o/r/blob/main/f.rs#L20",
+      "title": "L20",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://app.test/#/inbox",
+      "title": "Inbox",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://app.test/#/sent",
+      "title": "Sent",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://shop.test/q?id=5",
+      "title": "Q5",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://shop.test/q?id=6",
+      "title": "Q6",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://example.com/Page",
+      "title": "Cap",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://spotify.test/x?si=1",
+      "title": "S1",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://spotify.test/x",
+      "title": "S0",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://a.example.com/",
+      "title": "A",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://b.example.com/",
+      "title": "B",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://example.com/a/b",
+      "title": "AB",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://example.com/a",
+      "title": "A2",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://example.com/?ref=hn",
+      "title": "Ref",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    },
+    {
+      "url": "https://example.com/",
+      "title": "Root",
+      "folder": [
+        "Other"
+      ],
+      "sources": [
+        "html"
+      ]
+    }
+  ],
+  "merged": 13,
+  "skipped": 3,
+  "bookmarklets": 1
+}

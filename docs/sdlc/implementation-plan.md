@@ -29,9 +29,9 @@ Changelog: 0.1 first draft · 0.2 council review: frozen fixtures/eval (IP-00), 
 ---
 
 ### IP-00: Frozen fixtures, expected outputs, eval set, taxonomy (orchestrator)
-Files: `tests/fixtures/{chrome_export.html, chrome_Bookmarks.json, firefox_export.html, firefox_backup.json, safari_Bookmarks.plist, safari_export.html, dedupe.html}`, `tests/fixtures/expected/*.json`, `tests/data/labeled.tsv` (≥ 200 rows, `url\ttitle\tfolder\texpected`, ~10% `Uncategorized` junk/ambiguous rows, hosts not covered by rules), `docs/sdlc/taxonomy.md` (20 categories + descriptions, rules table).
-`chrome_export.html` and `chrome_Bookmarks.json` hold the same bookmarks (FR-9 cross-check).
-Commit: `test: frozen fixtures, expected outputs, eval set and taxonomy`
+Status: **done** by plan owner. Files: `tests/fixtures/generate.py` (single spec → every fixture + expected), `tests/fixtures/{chrome_export.html, chrome_Bookmarks.json, firefox_export.html, firefox_backup.json, safari_Bookmarks.plist, safari_export.html, dedupe.html}`, `tests/fixtures/expected/<fixture stem>.json` (array of `Bookmark`; `dedupe.json` is `{bookmarks, merged, skipped, bookmarklets}`), `docs/sdlc/taxonomy.md` (21 categories, rules table). Untracked: `.bookmarks/labeled.tsv` (217 rows `url\ttitle\tfolder\texpected`, `expected` may be `A|B|C`).
+`chrome_export.html` and `chrome_Bookmarks.json` hold the same bookmarks (FR-9 cross-check). Fixtures mirror real export quirks (Chrome raw `>`/`&` in HREF, Firefox loose menu items + CSP `<meta>` spanning lines, Safari HTML without outer `<DL>`).
+Commit: `test: frozen fixtures, expected outputs and taxonomy`
 
 ### IP-01: Scaffold, CI, CLI skeleton
 Traces: NFR-UX-1, NFR-SEC-3 · TRD §2, §4, §8
@@ -53,13 +53,13 @@ Traces: FR-1, FR-4, FR-9, FR-15 · research §2 · TRD §5.3, §5.5
 3. `src/readers/html.rs`: `pub fn read(text: &str) -> anyhow::Result<Vec<Bookmark>>`.
    - Tag regex (quote-aware, case-insensitive): `(?is)<(/?)([a-z0-9]+)((?:[^>"]|"[^"]*")*)>`. Text between tags is the content.
    - Attribute regex: `(?i)([a-z_:-]+)\s*=\s*"([^"]*)"`. Lowercase names. Decode values and text with `html_escape::decode_html_entities`.
-   - State: `stack: Vec<Option<String>>` (one entry per open `<DL>`; `None` for the outermost), `pending: Option<String>` (folder name from the last `<H3>`), `has_unfiled_marker` (pre-scan: text contains `UNFILED_BOOKMARKS_FOLDER`, case-insensitive).
-   - `<H3 …>text</H3>` → `pending` = canonical name per TRD §5.3 (`personal_toolbar_folder="true"` → `Toolbar`; `unfiled_bookmarks_folder="true"` → `Other`; `id="com.apple.ReadingList"` → `Reading List`; else trimmed text).
+   - State: `stack: Vec<Option<String>>` (one entry per open `<DL>`; `None` for a `<DL>` with no pending folder, e.g. the outermost), `pending: Option<String>` (folder name from the last `<H3>`), `flavour` from a pre-scan (TRD §5.3: Firefox / Safari / Chrome-generic).
+   - `<H3 …>text</H3>` → `pending` = canonical name per TRD §5.3 (`personal_toolbar_folder="true"` → `Toolbar`; `unfiled_bookmarks_folder="true"` → `Other`; `id="com.apple.ReadingList"` → `Reading List`; Safari flavour and no `Some` on the stack: text `Favorites` → `Toolbar`, `Bookmarks Menu` → `Menu`; else trimmed text). Bare attributes like `FOLDED` are ignored.
    - `<DL>` → push `pending.take()`; depth > 64 → error. `</DL>` → pop (ignore extra pops).
-   - `<A …>text</A>` → bookmark: `url` = `href` (skip if empty), `title` = trimmed text, `added` = `add_date` parsed `i64` (ignore errors, 0 → None), `tags` = `tags` split `,` trimmed non-empty, `keyword` = `shortcuturl` non-empty, `sources = ["html"]`. `folder` = the `Some` names on the stack in order; if empty (top-level loose item) → `["Menu"]` if `has_unfiled_marker` else `["Other"]`.
+   - `<A …>text</A>` → bookmark: `url` = `href` (skip if empty), `title` = trimmed text, `added` = `add_date` parsed `i64` (ignore errors, 0 → None), `tags` = `tags` split `,` trimmed non-empty, `keyword` = `shortcuturl` non-empty, `sources = ["html"]`. `folder` = the `Some` names on the stack in order, then the root prefix rule (TRD §5.3): if the path is empty or its first element is not one of `Toolbar`, `Menu`, `Other`, `Mobile`, `Reading List`, prepend `Menu` (Firefox flavour) or `Other` (otherwise).
    - Everything else (`<DD>`, `<HR>`, `<p>`, `<META>`, `<TITLE>`, `<H1>`) ignored.
 4. `src/writers/html.rs`: `pub fn write(bookmarks: &[Bookmark], by_category: bool, w: &mut impl std::io::Write) -> std::io::Result<()>` exactly per TRD §5.5 (header, one-line `<DT>` entries, folder algorithm, escaping, CR/LF/tab → space, `PERSONAL_TOOLBAR_FOLDER` on `Toolbar` in folder mode). Indent 4 spaces per level.
-5. Tests: `chrome_export.html`, `firefox_export.html`, `safari_export.html` equal their expected JSON; writer→reader round trip on each expected list gives the same list (folder mode); title `a <b> & "c"` survives; a title with `\n` is written on one line; malformed input (`<DL><DL><A HREF="x">` unclosed, random bytes as lossy UTF-8) returns `Ok` or `Err`, never panics; 65 nested `<DL>` → `Err`.
+5. Tests: `chrome_export.html`, `firefox_export.html`, `safari_export.html` equal `expected/chrome_export.json`, `expected/firefox_export.json`, `expected/safari_export.json`; writer→reader round trip on each expected list gives the same list (folder mode); title `a <b> & "c"` survives; a title with `\n` is written on one line; malformed input (`<DL><DL><A HREF="x">` unclosed, random bytes as lossy UTF-8) returns `Ok` or `Err`, never panics; 65 nested `<DL>` → `Err`.
 Commit: `feat: netscape html reader and writer` · Size: M
 
 ### IP-03a: Detection, JSON writer, run pipeline
@@ -79,7 +79,7 @@ Commit: `feat: atomic output with overwrite protection` · Size: S
 ### IP-04: Chromium reader
 Traces: FR-1, FR-9 · research §3 · TRD §5.3
 `src/readers/chrome.rs`: serde `struct File { roots: Roots }`, `struct Roots { bookmark_bar: Option<Node>, other: Option<Node>, synced: Option<Node> }` (unknown keys ignored), `struct Node { #[serde(rename = "type")] kind: String, #[serde(default)] name: String, url: Option<String>, date_added: Option<String>, #[serde(default)] children: Vec<Node> }`. Roots → `Toolbar`/`Other`/`Mobile`; the root's own `name` is not added to the path. Date: parse `u64`, `0` → None, else `(µs / 1_000_000) as i64 - 11_644_473_600` (use checked/saturating ops). `sources = ["chrome"]`. Depth limit 64. Wire into `run`.
-Tests: `chrome_Bookmarks.json` == expected; **folder paths equal those from `chrome_export.html`** (FR-9); file without `synced` ok; root with extra `sync_transaction_version` key ok; `{"roots": 5}` → Err.
+Tests: `chrome_Bookmarks.json` == `expected/chrome_Bookmarks.json`; **URL→folder pairs equal those from `chrome_export.html`** (FR-9); inline JSON with a bookmark in `synced` → folder `["Mobile"]`; file without `synced` ok; root with extra `sync_transaction_version` key ok; `{"roots": 5}` → Err.
 Commit: `feat: chromium bookmarks reader` · Size: S
 
 ### IP-05: Firefox JSON and jsonlz4 reader
@@ -110,14 +110,14 @@ Commit: `feat: firefox places.sqlite reader (reads a defensive temp copy)` · Si
 
 ### IP-07: Safari plist reader
 Traces: FR-1 · research §5 · TRD §5.3
-Dep `plist`. `src/readers/safari.rs`: `plist::Value::from_reader(std::io::Cursor::new(bytes))`; recursive walk (depth 64) on dicts by `WebBookmarkType`: `WebBookmarkTypeList` → folder (`Title`; root titles mapped per TRD §5.3; the unnamed root adds nothing), `WebBookmarkTypeLeaf` → bookmark (`URLString`; `URIDictionary.title`; `ReadingList.DateAdded` → unix seconds if present), `WebBookmarkTypeProxy` → skip. `sources = ["safari"]`. Wire into `run`.
-Tests: `safari_Bookmarks.plist` (XML) == expected; same value re-serialised in test with `Value::to_writer_binary` parses == expected; plist whose root is an array → Err.
+Dep `plist`. `src/readers/safari.rs`: `plist::Value::from_reader(std::io::Cursor::new(bytes))`; recursive walk (depth 64) on dicts by `WebBookmarkType`: `WebBookmarkTypeList` → folder (`Title`; root titles mapped per TRD §5.3; the unnamed root adds nothing; root-level items outside the canonical roots get `Other` prepended), `WebBookmarkTypeLeaf` → bookmark (`URLString`; `URIDictionary.title`; `ReadingList.DateAdded` → unix seconds if present), `WebBookmarkTypeProxy` → skip. `sources = ["safari"]`. Wire into `run`.
+Tests: `safari_Bookmarks.plist` (XML) == `expected/safari_Bookmarks.json`; same value re-serialised in test with `Value::to_writer_binary` parses == expected; plist whose root is an array → Err.
 Commit: `feat: safari bookmarks.plist reader` · Size: S
 
 ### IP-08: Normalise and dedupe
 Traces: FR-6, FR-7, G-2 · TRD §5.1, §5.2
 Dep `url`. `src/dedupe.rs`: `pub enum Key { Skip, Exact(String), Norm(String) }`, `pub fn key(url: &str) -> Key` (TRD §5.1, rule by rule), `pub struct Deduped { pub bookmarks: Vec<Bookmark>, pub merged: usize, pub skipped: usize, pub bookmarklets: usize }`, `pub fn dedupe(v: Vec<Bookmark>) -> Deduped` (TRD §5.2; `HashMap<String, usize>` index into the output vec; first-seen position kept). Called in `run` right after reading. Keep `Deduped` counts for the summary.
-Tests: table test of every `key()` rule incl. negatives: `#L10` vs `#L20` differ, `#/a` vs `#/b` differ, `#:~:text=x` dropped, `?id=1` vs `?id=2` differ, `?b=1&a=2` == `?a=2&b=1`, `?si=x` dropped on youtube only; merge test per §5.2 rule; `tests/fixtures/dedupe.html` == `expected/dedupe.json` after `dedupe` (12 groups merged, 8 near-miss pairs kept).
+Tests: table test of every `key()` rule incl. negatives: `#L10` vs `#L20` differ, `#/a` vs `#/b` differ, `#:~:text=x` dropped, `?id=1` vs `?id=2` differ, `?b=1&a=2` == `?a=2&b=1`, `?si=x` dropped on youtube only; merge test per §5.2 rule; `tests/fixtures/dedupe.html` read + `dedupe` == `expected/dedupe.json` (`bookmarks` list and the three counts; 12 groups merged, 8 near-miss pairs kept, 3 skipped, 1 bookmarklet = bookmarklets in the output).
 Commit: `feat: url normalisation and duplicate merging` · Size: M
 
 ### IP-09: Taxonomy, domain rules, category mode
@@ -208,11 +208,11 @@ Commit: `feat: embedding classifier with abstain rule` · Size: S
 
 ### IP-11c: Eval, calibration, timing
 Traces: G-3, FR-12, NFR-PERF-1 · TRD §8
-1. `tests/eval.rs` `#[ignore] fn eval_accuracy`: load `tests/data/labeled.tsv`; build `Bookmark`s; compute (a) rules-only accuracy, (b) rules+model accuracy for a grid `MIN_SCORE ∈ {0.0, 0.40, 0.45, …, 0.70}` × `MIN_MARGIN ∈ {0.0, 0.01, …, 0.06}`; print the best few rows and per-category misses; assert best accuracy ≥ 0.75.
+1. `tests/eval.rs` `#[ignore] fn eval_accuracy`: load `KATALOG_EVAL_TSV` (default `.bookmarks/labeled.tsv`; if missing, print a notice and return); header row skipped; columns `url, title, folder, expected` where `expected` is `|`-separated acceptable labels; build `Bookmark { folder: vec![folder], .. }`; compute (a) rules-only, (b) rules+model accuracy — **lenient** (prediction ∈ acceptable set) and **strict** (prediction == first label) — for a grid `MIN_SCORE ∈ {0.0, 0.40, 0.45, …, 0.70}` × `MIN_MARGIN ∈ {0.0, 0.01, …, 0.06}`; choose the grid point with best lenient accuracy; print it, strict accuracy at that point, the rules-only baseline and the misses (`expected → got: title`); assert best lenient ≥ 0.75.
 2. Set `MIN_SCORE`/`MIN_MARGIN` to the best grid point; record the table in `docs/lifecycle/status.md`.
 3. If < 0.75: **stop and report** the numbers. Do not edit labels, taxonomy or rules.
-4. Timing: `#[ignore] fn perf_10k` builds 10 000 synthetic bookmarks (cycle the eval rows with `?n={i}` appended), times read-free pipeline parts: dedupe (< 1 s, assert) and model categorisation (print only). Run `cargo test --release -- --ignored --nocapture`; record numbers in status.md.
-5. CI: add job `eval` to `ci.yml` (ubuntu-24.04): `actions/cache` with `path: ~/.cache/katalog`, `key: model-5c38ec7c`; `cargo test --release -- --ignored`.
+4. Timing: `#[ignore] fn perf_10k` builds 10 000 synthetic bookmarks (cycle the `expected/*.json` fixture bookmarks with `?n={i}` appended to each URL), times read-free pipeline parts: dedupe (< 1 s, assert) and model categorisation (print only). Run `cargo test --release -- --ignored --nocapture`; record numbers in status.md.
+5. No CI eval job (ADR-12: eval data is private). Never print, copy or commit rows of `.bookmarks/` outside the local test output.
 Commit: `test: categorisation eval, calibrated thresholds, perf timing` · Size: M
 
 ### IP-12: Summary, colours, help, README

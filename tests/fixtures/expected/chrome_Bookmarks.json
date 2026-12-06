@@ -1,0 +1,94 @@
+[
+  {
+    "url": "https://github.com/",
+    "title": "GitHub",
+    "added": 1701205301,
+    "folder": [
+      "Toolbar"
+    ],
+    "sources": [
+      "chrome"
+    ]
+  },
+  {
+    "url": "https://doc.rust-lang.org/book/",
+    "title": "The Rust Programming Language",
+    "added": 1701205302,
+    "folder": [
+      "Toolbar",
+      "Dev"
+    ],
+    "sources": [
+      "chrome"
+    ]
+  },
+  {
+    "url": "https://doc.rust-lang.org/cargo/",
+    "title": "Rust & Cargo <Guide>",
+    "added": 1701205303,
+    "folder": [
+      "Toolbar",
+      "Dev"
+    ],
+    "sources": [
+      "chrome"
+    ]
+  },
+  {
+    "url": "https://docs.rs/",
+    "title": "Docs.rs",
+    "added": 1701205304,
+    "folder": [
+      "Toolbar",
+      "Dev",
+      "Nested"
+    ],
+    "sources": [
+      "chrome"
+    ]
+  },
+  {
+    "url": "javascript:(()=>{alert(\"hi\")})()",
+    "title": "Say hi",
+    "added": 1701205305,
+    "folder": [
+      "Toolbar"
+    ],
+    "sources": [
+      "chrome"
+    ]
+  },
+  {
+    "url": "https://example.com/",
+    "title": "Example",
+    "added": 1701205306,
+    "folder": [
+      "Other"
+    ],
+    "sources": [
+      "chrome"
+    ]
+  },
+  {
+    "url": "https://recipes.example/pancakes?x=1&y=2",
+    "title": "Pancakes",
+    "added": 1701205307,
+    "folder": [
+      "Other",
+      "Recipes"
+    ],
+    "sources": [
+      "chrome"
+    ]
+  },
+  {
+    "url": "https://nodate.example/",
+    "title": "No date",
+    "folder": [
+      "Other"
+    ],
+    "sources": [
+      "chrome"
+    ]
+  }
+]

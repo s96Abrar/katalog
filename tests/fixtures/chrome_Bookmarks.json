@@ -1,0 +1,141 @@
+{
+   "checksum": "0123456789abcdef0123456789abcdef",
+   "roots": {
+      "bookmark_bar": {
+         "children": [
+            {
+               "date_added": "13345678901000000",
+               "date_last_used": "0",
+               "guid": "00000000-0000-4000-a000-000000000004",
+               "id": "4",
+               "name": "GitHub",
+               "type": "url",
+               "url": "https://github.com/"
+            },
+            {
+               "children": [
+                  {
+                     "date_added": "13345678902000000",
+                     "date_last_used": "0",
+                     "guid": "00000000-0000-4000-a000-000000000006",
+                     "id": "6",
+                     "name": "The Rust Programming Language",
+                     "type": "url",
+                     "url": "https://doc.rust-lang.org/book/"
+                  },
+                  {
+                     "date_added": "13345678903000000",
+                     "date_last_used": "0",
+                     "guid": "00000000-0000-4000-a000-000000000007",
+                     "id": "7",
+                     "name": "Rust & Cargo <Guide>",
+                     "type": "url",
+                     "url": "https://doc.rust-lang.org/cargo/"
+                  },
+                  {
+                     "children": [
+                        {
+                           "date_added": "13345678904000000",
+                           "date_last_used": "0",
+                           "guid": "00000000-0000-4000-a000-000000000009",
+                           "id": "9",
+                           "name": "Docs.rs",
+                           "type": "url",
+                           "url": "https://docs.rs/"
+                        }
+                     ],
+                     "date_added": "13345678901000000",
+                     "date_last_used": "0",
+                     "date_modified": "13345678901000000",
+                     "guid": "00000000-0000-4000-a000-000000000009",
+                     "id": "9",
+                     "name": "Nested",
+                     "type": "folder"
+                  }
+               ],
+               "date_added": "13345678901000000",
+               "date_last_used": "0",
+               "date_modified": "13345678901000000",
+               "guid": "00000000-0000-4000-a000-000000000009",
+               "id": "9",
+               "name": "Dev",
+               "type": "folder"
+            },
+            {
+               "date_added": "13345678905000000",
+               "date_last_used": "0",
+               "guid": "00000000-0000-4000-a000-000000000010",
+               "id": "10",
+               "name": "Say hi",
+               "type": "url",
+               "url": "javascript:(()=>{alert(\"hi\")})()"
+            }
+         ],
+         "date_added": "13345678901000000",
+         "date_modified": "0",
+         "guid": "0bc5d13f-2cba-5d74-951f-3f233fe6c908",
+         "id": "1",
+         "name": "Bookmarks bar",
+         "type": "folder"
+      },
+      "other": {
+         "children": [
+            {
+               "date_added": "13345678906000000",
+               "date_last_used": "0",
+               "guid": "00000000-0000-4000-a000-000000000011",
+               "id": "11",
+               "name": "Example",
+               "type": "url",
+               "url": "https://example.com/"
+            },
+            {
+               "children": [
+                  {
+                     "date_added": "13345678907000000",
+                     "date_last_used": "0",
+                     "guid": "00000000-0000-4000-a000-000000000013",
+                     "id": "13",
+                     "name": "Pancakes",
+                     "type": "url",
+                     "url": "https://recipes.example/pancakes?x=1&y=2"
+                  }
+               ],
+               "date_added": "13345678901000000",
+               "date_last_used": "0",
+               "date_modified": "13345678901000000",
+               "guid": "00000000-0000-4000-a000-000000000013",
+               "id": "13",
+               "name": "Recipes",
+               "type": "folder"
+            },
+            {
+               "date_added": "0",
+               "date_last_used": "0",
+               "guid": "00000000-0000-4000-a000-000000000014",
+               "id": "14",
+               "name": "No date",
+               "type": "url",
+               "url": "https://nodate.example/"
+            }
+         ],
+         "date_added": "13345678901000000",
+         "date_modified": "0",
+         "guid": "82b081ec-3dd3-529c-8475-ab6c344590dd",
+         "id": "2",
+         "name": "Other bookmarks",
+         "type": "folder"
+      },
+      "synced": {
+         "children": [],
+         "date_added": "13345678901000000",
+         "date_modified": "0",
+         "guid": "4cf2e351-0e85-532b-bb37-df045d8f8d0f",
+         "id": "3",
+         "name": "Mobile bookmarks",
+         "type": "folder"
+      }
+   },
+   "sync_metadata": "",
+   "version": 1
+}

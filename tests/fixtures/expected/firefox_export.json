@@ -1,0 +1,75 @@
+[
+  {
+    "url": "https://support.mozilla.org/products/firefox",
+    "title": "Get Help",
+    "added": 1701205311,
+    "folder": [
+      "Menu"
+    ],
+    "sources": [
+      "html"
+    ]
+  },
+  {
+    "url": "https://www.mozilla.org/about/",
+    "title": "About Us",
+    "added": 1701205312,
+    "folder": [
+      "Menu",
+      "Mozilla Firefox"
+    ],
+    "sources": [
+      "html"
+    ]
+  },
+  {
+    "url": "place:parent=toolbar_____&sort=12&maxResults=10",
+    "title": "Recently Bookmarked",
+    "added": 1701205313,
+    "folder": [
+      "Menu"
+    ],
+    "sources": [
+      "html"
+    ]
+  },
+  {
+    "url": "https://www.rust-lang.org/",
+    "title": "Rust",
+    "added": 1701205314,
+    "tags": [
+      "lang",
+      "rust"
+    ],
+    "keyword": "rs",
+    "folder": [
+      "Toolbar"
+    ],
+    "sources": [
+      "html"
+    ]
+  },
+  {
+    "url": "https://blog.example/post#section-2",
+    "title": "Blog post",
+    "added": 1701205315,
+    "folder": [
+      "Toolbar",
+      "Reading"
+    ],
+    "sources": [
+      "html"
+    ]
+  },
+  {
+    "url": "https://unfiled.example/",
+    "title": "Unfiled thing",
+    "added": 1701205316,
+    "folder": [
+      "Other"
+    ],
+    "sources": [
+      "html"
+    ]
+  }
+]

@@ -1,0 +1,53 @@
+[
+  {
+    "url": "https://www.apple.com/",
+    "title": "Apple",
+    "folder": [
+      "Toolbar"
+    ],
+    "sources": [
+      "html"
+    ]
+  },
+  {
+    "url": "https://www.swift.org/",
+    "title": "Swift.org",
+    "folder": [
+      "Menu"
+    ],
+    "sources": [
+      "html"
+    ]
+  },
+  {
+    "url": "https://news.ycombinator.com/",
+    "title": "Hacker News",
+    "folder": [
+      "Other"
+    ],
+    "sources": [
+      "html"
+    ]
+  },
+  {
+    "url": "https://developer.apple.com/documentation/swiftui",
+    "title": "SwiftUI docs",
+    "folder": [
+      "Other",
+      "Swift"
+    ],
+    "sources": [
+      "html"
+    ]
+  },
+  {
+    "url": "https://longread.example/article",
+    "title": "Long read",
+    "folder": [
+      "Reading List"
+    ],
+    "sources": [
+      "html"
+    ]
+  }
+]

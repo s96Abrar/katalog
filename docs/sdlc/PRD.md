@@ -12,7 +12,7 @@ People who use several browsers (or switched browsers over the years) have bookm
 ## 2. Goals and non-goals
 - G-1 One command merges bookmarks from any mix of supported browsers into one file. Metric: 6 input formats (FR-1).
 - G-2 Duplicates removed without false merges. Metric: on the frozen dedupe fixture (`tests/fixtures/dedupe.html`, written before implementation) all 12 duplicate groups collapse and all 8 near-miss pairs stay separate.
-- G-3 Bookmarks sorted into sensible categories offline. Metric: on the frozen eval set (`tests/data/labeled.tsv`, ≥ 200 rows, written by the plan owner before implementation, never edited by the implementer), model+rules top-1 accuracy ≥ 75%, reported next to the rules-only baseline.
+- G-3 Bookmarks sorted into sensible categories offline. Metric: on the frozen eval set (217 of the owner's real Firefox + Safari bookmarks, labelled by the plan owner, `.bookmarks/labeled.tsv`, untracked; ambiguous rows list up to 3 acceptable labels), rules+model **lenient** top-1 accuracy (prediction in the acceptable set) ≥ 75%, reported next to **strict** accuracy (first label only) and the rules-only baseline.
 - G-4 Output imports cleanly into Chrome, Firefox and Safari (manual check per release, all three).
 
 Non-goals (v1):
