@@ -1,7 +1,13 @@
-use std::path::PathBuf;
+use std::fs::File;
+use std::io::{self, BufWriter, ErrorKind, Read, Write};
+use std::path::{Path, PathBuf};
 
+use anyhow::{anyhow, bail, Context};
 use clap::{Parser, ValueEnum};
 
+use model::Bookmark;
+
+pub mod detect;
 pub mod model;
 pub mod readers;
 pub mod writers;
@@ -51,6 +57,76 @@ pub struct Args {
     pub inputs: Vec<PathBuf>,
 }
 
-pub fn run(_args: &Args) -> anyhow::Result<()> {
+const LIMIT: u64 = 256 * 1024 * 1024;
+const UNCATEGORIZED: &str = "Uncategorized";
+
+pub fn run(args: &Args) -> anyhow::Result<()> {
+    let mut bookmarks = Vec::new();
+    for path in &args.inputs {
+        bookmarks.extend(read_input(path)?);
+    }
+    let by_category = args.group == Group::Category;
+    if by_category {
+        for b in &mut bookmarks {
+            b.category = Some(UNCATEGORIZED.into());
+        }
+        bookmarks.sort_by_key(|b| (b.category.clone(), b.title.to_lowercase(), b.url.clone()));
+    }
+    let html = match args.format {
+        Some(Format::Html) => true,
+        Some(Format::Json) => false,
+        None => args
+            .output
+            .as_deref()
+            .and_then(Path::extension)
+            .is_some_and(|e| e.eq_ignore_ascii_case("html") || e.eq_ignore_ascii_case("htm")),
+    };
+    match &args.output {
+        Some(path) => {
+            let file =
+                File::create(path).with_context(|| format!("cannot create {}", path.display()))?;
+            emit(file, &bookmarks, html, by_category)?;
+        }
+        None => emit(io::stdout().lock(), &bookmarks, html, by_category)?,
+    }
     Ok(())
+}
+
+fn emit(w: impl Write, bookmarks: &[Bookmark], html: bool, by_category: bool) -> io::Result<()> {
+    let mut w = BufWriter::new(w);
+    if html {
+        writers::html::write(bookmarks, by_category, &mut w)?;
+    } else {
+        writers::json::write(bookmarks, &mut w)?;
+    }
+    w.flush()
+}
+
+fn read_input(path: &Path) -> anyhow::Result<Vec<Bookmark>> {
+    let bytes = read_limited(path)?;
+    let format = detect::sniff(&bytes, path)?;
+    let parsed = match format {
+        detect::Format::Html => readers::html::read(&String::from_utf8_lossy(&bytes)),
+        other => Err(anyhow!("{other:?} not supported yet")),
+    };
+    parsed.with_context(|| path.display().to_string())
+}
+
+fn read_limited(path: &Path) -> anyhow::Result<Vec<u8>> {
+    let mut buf = Vec::new();
+    let read = File::open(path).and_then(|f| f.take(LIMIT + 1).read_to_end(&mut buf));
+    match read {
+        Ok(_) if buf.len() as u64 > LIMIT => bail!("file larger than 256 MB: {}", path.display()),
+        Ok(_) => Ok(buf),
+        Err(e)
+            if e.kind() == ErrorKind::PermissionDenied
+                && path.to_string_lossy().contains("Library/Safari") =>
+        {
+            bail!(
+                "permission denied: {}\nhint: grant Full Disk Access to your terminal (System Settings → Privacy & Security), or export bookmarks to HTML from Safari",
+                path.display()
+            )
+        }
+        Err(e) => Err(e).with_context(|| format!("cannot read {}", path.display())),
+    }
 }

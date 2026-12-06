@@ -1,10 +1,48 @@
+#[allow(dead_code)]
+mod common;
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
 use assert_cmd::Command;
+use common::expected;
+use katalog::model::Bookmark;
+use katalog::readers::html::read;
 use predicates::str::contains;
+use serde_json::Value;
+
+fn katalog() -> Command {
+    Command::cargo_bin("katalog").unwrap()
+}
+
+fn fixture(name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures")
+        .join(name)
+}
+
+/// Empty scratch directory under the system temp dir, unique per test.
+fn scratch(test: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("katalog-{}-{test}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+fn json_bookmarks(stdout: &[u8]) -> Vec<Bookmark> {
+    let doc: Value = serde_json::from_slice(stdout).unwrap();
+    assert_eq!(doc["katalog"], 1);
+    serde_json::from_value(doc["bookmarks"].clone()).unwrap()
+}
+
+fn sorted(mut v: Vec<Bookmark>) -> Vec<Bookmark> {
+    v.sort_by(|a, b| (&a.url, &a.title).cmp(&(&b.url, &b.title)));
+    v
+}
 
 #[test]
 fn help_exits_zero_and_mentions_group() {
-    Command::cargo_bin("katalog")
-        .unwrap()
+    katalog()
         .arg("--help")
         .assert()
         .success()
@@ -13,5 +51,117 @@ fn help_exits_zero_and_mentions_group() {
 
 #[test]
 fn no_args_exits_two() {
-    Command::cargo_bin("katalog").unwrap().assert().code(2);
+    katalog().assert().code(2);
+}
+
+#[test]
+fn html_fixture_to_json_stdout() {
+    let out = katalog()
+        .arg(fixture("chrome_export.html"))
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    assert_eq!(json_bookmarks(&out).len(), expected("chrome_export").len());
+}
+
+#[test]
+fn default_group_puts_everything_in_uncategorized_sorted() {
+    let out = katalog()
+        .arg(fixture("chrome_export.html"))
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let got = json_bookmarks(&out);
+    assert!(!got.is_empty());
+    assert!(got
+        .iter()
+        .all(|b| b.category.as_deref() == Some("Uncategorized")));
+    let keys: Vec<_> = got
+        .iter()
+        .map(|b| (b.title.to_lowercase(), b.url.clone()))
+        .collect();
+    assert!(keys.windows(2).all(|w| w[0] <= w[1]));
+}
+
+#[test]
+fn output_html_rereads_to_same_bookmarks() {
+    let dir = scratch("roundtrip");
+    let out = dir.join("out.html");
+    katalog()
+        .args(["--group", "folder", "-o"])
+        .arg(&out)
+        .arg(fixture("chrome_export.html"))
+        .assert()
+        .success();
+    let text = fs::read_to_string(&out).unwrap();
+    assert_eq!(
+        sorted(read(&text).unwrap()),
+        sorted(expected("chrome_export"))
+    );
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn content_is_sniffed_not_extension() {
+    let dir = scratch("sniff");
+    let copy = dir.join("x.txt");
+    fs::copy(fixture("chrome_export.html"), &copy).unwrap();
+    let out = katalog()
+        .arg(&copy)
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    assert_eq!(json_bookmarks(&out).len(), expected("chrome_export").len());
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn unknown_format_exits_one_and_names_path() {
+    let dir = scratch("unknown");
+    let notes = dir.join("notes.txt");
+    fs::write(&notes, "just some notes\n").unwrap();
+    katalog()
+        .arg(&notes)
+        .assert()
+        .code(1)
+        .stderr(contains("notes.txt"))
+        .stderr(contains("unrecognised bookmark format"));
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn one_bad_input_fails_whole_run() {
+    let dir = scratch("mixed");
+    let notes = dir.join("notes.txt");
+    fs::write(&notes, "just some notes\n").unwrap();
+    katalog()
+        .arg(fixture("chrome_export.html"))
+        .arg(&notes)
+        .assert()
+        .code(1)
+        .stdout("")
+        .stderr(contains("notes.txt"));
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn empty_html_gives_empty_json_list() {
+    let dir = scratch("empty");
+    let empty = dir.join("empty.html");
+    fs::write(&empty, "<DL><p></DL><p>").unwrap();
+    let out = katalog()
+        .arg(&empty)
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    assert!(json_bookmarks(&out).is_empty());
+    let _ = fs::remove_dir_all(&dir);
 }
