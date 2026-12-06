@@ -153,6 +153,8 @@ fn read_input(path: &Path) -> anyhow::Result<Vec<Bookmark>> {
     let parsed = match format {
         detect::Format::Html => readers::html::read(&String::from_utf8_lossy(&bytes)),
         detect::Format::Chrome => readers::chrome::read(&bytes),
+        detect::Format::FirefoxJson => readers::firefox_json::read_json(&bytes),
+        detect::Format::FirefoxLz4 => readers::firefox_json::read_lz4(&bytes),
         other => Err(anyhow!("{other:?} not supported yet")),
     };
     parsed.with_context(|| path.display().to_string())
