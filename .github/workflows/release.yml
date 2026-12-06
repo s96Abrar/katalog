@@ -1,0 +1,91 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            runner: ubuntu-24.04
+            env_line: CC_x86_64_unknown_linux_musl=musl-gcc
+          - target: aarch64-unknown-linux-musl
+            runner: ubuntu-24.04-arm
+            env_line: CC_aarch64_unknown_linux_musl=musl-gcc
+          - target: aarch64-apple-darwin
+            runner: macos-15
+            env_line: MACOSX_DEPLOYMENT_TARGET=12.0
+          - target: x86_64-apple-darwin
+            runner: macos-15
+            env_line: MACOSX_DEPLOYMENT_TARGET=12.0
+    runs-on: ${{ matrix.runner }}
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Install musl tools
+        if: contains(matrix.target, 'linux')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - name: Add Rust target
+        run: rustup target add "$TARGET"
+      - name: Set target build env
+        env:
+          ENV_LINE: ${{ matrix.env_line }}
+        run: echo "$ENV_LINE" >> "$GITHUB_ENV"
+      - name: Build
+        run: cargo build --release --locked --target "$TARGET"
+      - name: Check static linking
+        if: contains(matrix.target, 'linux')
+        run: file "target/$TARGET/release/katalog" | grep -Eq 'statically linked|static-pie linked'
+      - name: Package
+        run: |
+          mkdir -p dist/pkg
+          cp "target/$TARGET/release/katalog" README.md LICENSE dist/pkg/
+          tar czf "dist/katalog-$TARGET.tar.gz" -C dist/pkg .
+          cd dist
+          shasum -a 256 "katalog-$TARGET.tar.gz" > "katalog-$TARGET.tar.gz.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: katalog-${{ matrix.target }}
+          path: |
+            dist/katalog-${{ matrix.target }}.tar.gz
+            dist/katalog-${{ matrix.target }}.tar.gz.sha256
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Verify tag matches Cargo version
+        run: |
+          version="v$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "error: tag $GITHUB_REF_NAME does not match Cargo.toml version $version" >&2
+            exit 1
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: katalog-*
+          merge-multiple: true
+          path: dist
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: 'dist/*.tar.gz'
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
