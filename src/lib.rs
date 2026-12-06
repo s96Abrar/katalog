@@ -1,9 +1,10 @@
-use std::fs::File;
+use std::fs::{self, File};
 use std::io::{self, BufWriter, ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
 
 use anyhow::{anyhow, bail, Context};
 use clap::{Parser, ValueEnum};
+use tempfile::NamedTempFile;
 
 use model::Bookmark;
 
@@ -61,6 +62,11 @@ const LIMIT: u64 = 256 * 1024 * 1024;
 const UNCATEGORIZED: &str = "Uncategorized";
 
 pub fn run(args: &Args) -> anyhow::Result<()> {
+    if let Some(path) = &args.output {
+        if is_input(path, &args.inputs) {
+            bail!("output is also an input: {}", path.display());
+        }
+    }
     let mut bookmarks = Vec::new();
     for path in &args.inputs {
         bookmarks.extend(read_input(path)?);
@@ -82,14 +88,53 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
             .is_some_and(|e| e.eq_ignore_ascii_case("html") || e.eq_ignore_ascii_case("htm")),
     };
     match &args.output {
-        Some(path) => {
-            let file =
-                File::create(path).with_context(|| format!("cannot create {}", path.display()))?;
-            emit(file, &bookmarks, html, by_category)?;
-        }
-        None => emit(io::stdout().lock(), &bookmarks, html, by_category)?,
+        Some(path) => write_output(path, args.force, &bookmarks, html, by_category),
+        None => emit(io::stdout().lock(), &bookmarks, html, by_category).map_err(Into::into),
     }
-    Ok(())
+}
+
+/// Output is written to a temp file in the same directory, then moved into place,
+/// so a failed run never leaves a partial file at `path`.
+fn write_output(
+    path: &Path,
+    force: bool,
+    bookmarks: &[Bookmark],
+    html: bool,
+    by_category: bool,
+) -> anyhow::Result<()> {
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let mut tmp = NamedTempFile::new_in(parent)
+        .with_context(|| format!("cannot create temp file in {}", parent.display()))?;
+    emit(tmp.as_file_mut(), bookmarks, html, by_category)?;
+    let placed = if force {
+        tmp.persist(path).map(drop)
+    } else {
+        tmp.persist_noclobber(path).map(drop)
+    };
+    match placed {
+        Ok(()) => Ok(()),
+        Err(e) if e.error.kind() == ErrorKind::AlreadyExists => {
+            bail!(
+                "output exists: {}\nhint: pass --force to overwrite",
+                path.display()
+            )
+        }
+        Err(e) => Err(e.error).with_context(|| format!("cannot write {}", path.display())),
+    }
+}
+
+/// True when `output` exists and resolves to the same file as any input.
+fn is_input(output: &Path, inputs: &[PathBuf]) -> bool {
+    // canonicalize fails when the output does not exist, so nothing to compare.
+    let Ok(out) = fs::canonicalize(output) else {
+        return false;
+    };
+    inputs
+        .iter()
+        .any(|i| fs::canonicalize(i).is_ok_and(|c| c == out))
 }
 
 fn emit(w: impl Write, bookmarks: &[Bookmark], html: bool, by_category: bool) -> io::Result<()> {

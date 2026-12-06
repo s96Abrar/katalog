@@ -165,3 +165,85 @@ fn empty_html_gives_empty_json_list() {
     assert!(json_bookmarks(&out).is_empty());
     let _ = fs::remove_dir_all(&dir);
 }
+
+fn file_names(dir: &Path) -> Vec<String> {
+    let mut names: Vec<String> = fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    names
+}
+
+#[test]
+fn existing_output_without_force_is_refused_and_untouched() {
+    let dir = scratch("noforce");
+    let out = dir.join("out.json");
+    fs::write(&out, "keep me").unwrap();
+    katalog()
+        .arg("-o")
+        .arg(&out)
+        .arg(fixture("chrome_export.html"))
+        .assert()
+        .code(1)
+        .stderr(contains("output exists:"))
+        .stderr(contains("hint: pass --force to overwrite"));
+    assert_eq!(fs::read_to_string(&out).unwrap(), "keep me");
+    assert_eq!(file_names(&dir), vec!["out.json"]);
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn force_overwrites_existing_output() {
+    let dir = scratch("force");
+    let out = dir.join("out.json");
+    fs::write(&out, "old").unwrap();
+    katalog()
+        .arg("--force")
+        .arg("-o")
+        .arg(&out)
+        .arg(fixture("chrome_export.html"))
+        .assert()
+        .success();
+    let text = fs::read_to_string(&out).unwrap();
+    assert_eq!(
+        json_bookmarks(text.as_bytes()).len(),
+        expected("chrome_export").len()
+    );
+    assert_eq!(file_names(&dir), vec!["out.json"]);
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn output_equal_to_input_is_refused_in_any_spelling() {
+    let dir = scratch("selfinput");
+    let input = dir.join("in.html");
+    fs::copy(fixture("chrome_export.html"), &input).unwrap();
+    let before = fs::read(&input).unwrap();
+    katalog()
+        .current_dir(&dir)
+        .args(["--force", "-o", "in.html"])
+        .arg(&input)
+        .assert()
+        .code(1)
+        .stderr(contains("output is also an input"));
+    assert_eq!(fs::read(&input).unwrap(), before);
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn failed_run_leaves_no_output_and_no_temp_file() {
+    let dir = scratch("failclean");
+    let notes = dir.join("notes.txt");
+    fs::write(&notes, "just some notes\n").unwrap();
+    let out = dir.join("out.html");
+    katalog()
+        .arg("-o")
+        .arg(&out)
+        .arg(fixture("chrome_export.html"))
+        .arg(&notes)
+        .assert()
+        .code(1);
+    assert_eq!(file_names(&dir), vec!["notes.txt"]);
+    let _ = fs::remove_dir_all(&dir);
+}
