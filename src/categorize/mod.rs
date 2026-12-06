@@ -1,6 +1,7 @@
 use crate::model::Bookmark;
 
 pub mod download;
+pub mod embed;
 pub mod rules;
 pub mod taxonomy;
 
