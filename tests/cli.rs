@@ -8,6 +8,7 @@ use assert_cmd::Command;
 use common::expected;
 use katalog::model::Bookmark;
 use katalog::readers::html::read;
+use predicates::prelude::PredicateBooleanExt;
 use predicates::str::contains;
 use serde_json::Value;
 
@@ -160,6 +161,7 @@ fn empty_html_gives_empty_json_list() {
     let empty = dir.join("empty.html");
     fs::write(&empty, "<DL><p></DL><p>").unwrap();
     let out = katalog()
+        .arg("--no-model")
         .arg(&empty)
         .assert()
         .success()
@@ -252,4 +254,38 @@ fn failed_run_leaves_no_output_and_no_temp_file() {
         .code(1);
     assert_eq!(file_names(&dir), vec!["notes.txt"]);
     let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn summary_counts_duplicates_and_skips() {
+    katalog()
+        .arg("--no-model")
+        .arg(fixture("dedupe.html"))
+        .assert()
+        .success()
+        .stderr(contains("merged 13 duplicates"))
+        .stderr(contains("skipped 3"));
+}
+
+#[test]
+fn no_color_env_keeps_stderr_plain() {
+    katalog()
+        .env("NO_COLOR", "1")
+        .arg("--no-model")
+        .arg(fixture("dedupe.html"))
+        .assert()
+        .success()
+        .stderr(contains("katalog ▸ read"))
+        .stderr(predicates::str::contains("\x1b").not());
+}
+
+#[test]
+fn quiet_prints_nothing_on_success() {
+    katalog()
+        .arg("--no-model")
+        .arg("-q")
+        .arg(fixture("dedupe.html"))
+        .assert()
+        .success()
+        .stderr("");
 }

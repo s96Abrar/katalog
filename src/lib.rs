@@ -13,6 +13,7 @@ pub mod dedupe;
 pub mod detect;
 pub mod model;
 pub mod readers;
+pub mod ui;
 pub mod writers;
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
@@ -27,9 +28,28 @@ pub enum Group {
     Folder,
 }
 
+const AFTER_HELP: &str = "\
+Examples:
+  katalog Bookmarks.html firefox.html -o merged.html
+  katalog -g folder chrome/Bookmarks safari.html -o merged.html --force
+  katalog --no-model export.html > katalog.json
+
+Default bookmark files (macOS, Linux):
+  Chrome    ~/Library/Application Support/Google/Chrome/Default/Bookmarks
+            ~/.config/google-chrome/Default/Bookmarks
+  Edge      ~/Library/Application Support/Microsoft Edge/Default/Bookmarks
+            ~/.config/microsoft-edge/Default/Bookmarks
+  Brave     ~/Library/Application Support/BraveSoftware/Brave-Browser/Default/Bookmarks
+            ~/.config/BraveSoftware/Brave-Browser/Default/Bookmarks
+  Firefox   ~/Library/Application Support/Firefox/Profiles/<profile>/places.sqlite
+            ~/.mozilla/firefox/<profile>/places.sqlite
+  Safari    ~/Library/Safari/Bookmarks.plist (macOS only; needs Full Disk Access)
+
+Safari 18.2+ \"Export Browsing Data\" writes a ZIP: unzip it and pass Bookmarks.html.";
+
 /// Merge and categorise browser bookmark exports into one katalog.
 #[derive(Parser, Debug)]
-#[command(version, about)]
+#[command(version, about, after_help = AFTER_HELP)]
 pub struct Args {
     /// Write here instead of stdout
     #[arg(short, long, value_name = "FILE")]
@@ -62,6 +82,18 @@ pub struct Args {
 
 const LIMIT: u64 = 256 * 1024 * 1024;
 
+/// Counts for the stderr summary (design brief §6).
+#[derive(Debug, Default)]
+pub struct Summary {
+    pub files: usize,
+    pub read: usize,
+    pub merged: usize,
+    pub skipped: usize,
+    pub bookmarklets: usize,
+    pub written: usize,
+    pub groups: usize,
+}
+
 pub fn run(args: &Args) -> anyhow::Result<()> {
     if let Some(path) = &args.output {
         if is_input(path, &args.inputs) {
@@ -72,8 +104,15 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
     for path in &args.inputs {
         all.extend(read_input(path)?);
     }
-    // Counts (merged/skipped/bookmarklets) feed the summary step.
+    let mut summary = Summary {
+        files: args.inputs.len(),
+        read: all.len(),
+        ..Summary::default()
+    };
     let deduped = dedupe::dedupe(all);
+    summary.merged = deduped.merged;
+    summary.skipped = deduped.skipped;
+    summary.bookmarklets = deduped.bookmarklets;
     let mut bookmarks = deduped.bookmarks;
     let by_category = args.group == Group::Category;
     if by_category {
@@ -89,10 +128,51 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
             .and_then(Path::extension)
             .is_some_and(|e| e.eq_ignore_ascii_case("html") || e.eq_ignore_ascii_case("htm")),
     };
+    summary.written = bookmarks.len();
+    summary.groups = if by_category {
+        bookmarks
+            .iter()
+            .filter_map(|b| b.category.as_deref())
+            .collect::<std::collections::HashSet<_>>()
+            .len()
+    } else {
+        bookmarks
+            .iter()
+            .map(|b| b.folder.join("/"))
+            .collect::<std::collections::HashSet<_>>()
+            .len()
+    };
+    let target = match &args.output {
+        Some(path) => path.display().to_string(),
+        None => "stdout".to_string(),
+    };
     match &args.output {
-        Some(path) => write_output(path, args.force, &bookmarks, html, by_category),
-        None => emit(io::stdout().lock(), &bookmarks, html, by_category).map_err(Into::into),
+        Some(path) => write_output(path, args.force, &bookmarks, html, by_category)?,
+        None => emit(io::stdout().lock(), &bookmarks, html, by_category)?,
     }
+    if !args.quiet {
+        print_summary(&summary, by_category, &target);
+    }
+    Ok(())
+}
+
+fn print_summary(s: &Summary, by_category: bool, target: &str) {
+    let dot = ui::paint(ui::DIM, "▸");
+    let unit = if by_category { "categories" } else { "folders" };
+    eprintln!(
+        "{} {dot} read {} bookmarks from {} files",
+        ui::paint(ui::BOLD_CYAN, "katalog"),
+        s.read,
+        s.files
+    );
+    eprintln!(
+        "        {dot} merged {} duplicates, skipped {} non-portable, kept {} bookmarklets",
+        s.merged, s.skipped, s.bookmarklets
+    );
+    eprintln!(
+        "        {dot} wrote {} bookmarks in {} {unit} → {target}",
+        s.written, s.groups
+    );
 }
 
 /// Output is written to a temp file in the same directory, then moved into place,
