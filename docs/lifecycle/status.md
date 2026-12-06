@@ -40,7 +40,7 @@ Main remaining confusions: AI vs DevOps & Cloud / Development on GitHub repos, S
 IP-00 … IP-13 implemented (Claude Haiku per step, reviewed and committed one commit per step). Reviewer fixes on top of implementer output: Firefox zero `dateAdded` → None (IP-05), `apt-get update` in CI (IP-10), category vectors embedded once (IP-11b), bge query instruction (IP-11c), README skip-list correction (IP-12).
 
 ## Launch decision
-Not ready for a tag. Open:
-- Q-1: repo still **private**. Make it public before pushing (ARM runner, attestations, public install.sh).
-- NFR-PORT-1: release `workflow_dispatch` dry run on 4 targets not yet run (needs push).
-- G-4: owner imports an HTML output into Chrome, Firefox and Safari once.
+Ready to tag, pending one owner check. Done 2026-12-07: repo public (Q-1); `main` pushed; CI green (test ubuntu + macOS, deny, musl); release dry run green on all 4 targets (run 47688829273), macOS artifact checksum + run verified.
+Open (owner):
+- G-4: import an HTML output into Chrome, Firefox and Safari once.
+- Cut `v0.1.0` per docs/ops/release-plan.md (CHANGELOG → `[0.1.0]`, tag, push tag).

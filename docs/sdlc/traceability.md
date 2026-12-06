@@ -26,4 +26,4 @@ Last updated: 2026-12-07
 | NFR-PRIV-1 | — | §9 | all | code review; no network except model download | Done |
 | NFR-UX-1 | — | Design brief | IP-01, IP-12 | tests/cli.rs; design brief summary/hints | Done |
 | NFR-PERF-1 | — | §10 | IP-11c | status.md: dedupe 10k 0.007 s, categorise 10k 39.5 s | Done |
-| NFR-PORT-1 | — | §8 | IP-13, IP-14 | release.yml; dry run pending push (IP-14) | Pending CI |
+| NFR-PORT-1 | — | §8 | IP-13, IP-14 | release.yml dry run run 47688829273: 4/4 targets green, Linux static check passed; macOS artifact smoke-tested | Done |
