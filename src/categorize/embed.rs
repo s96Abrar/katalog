@@ -58,19 +58,41 @@ pub fn pick(scores: &[f32], min_score: f32, min_margin: f32) -> Option<usize> {
     }
 }
 
-/// Category per text: argmax cosine over the taxonomy, or `Uncategorized` on abstain.
-/// Embeds `"{name}: {description}"` for every taxonomy category, in `CATEGORIES` order.
-pub fn category_vectors(e: &Embedder) -> anyhow::Result<Vec<Vec<f32>>> {
-    let names: Vec<String> = CATEGORIES
+/// Per category, in `CATEGORIES` order: the `"{name}: {description}"` vector, then one
+/// vector per comma-separated description item (`"{name}: {item}"`).
+pub fn category_vectors(e: &Embedder) -> anyhow::Result<Vec<Vec<Vec<f32>>>> {
+    let mut texts = Vec::new();
+    let mut counts = Vec::new();
+    for (n, d) in CATEGORIES {
+        let before = texts.len();
+        texts.push(format!("{n}: {d}"));
+        texts.extend(d.split(", ").map(|item| format!("{n}: {item}")));
+        counts.push(texts.len() - before);
+    }
+    let mut vecs = e.embed(&texts)?.into_iter();
+    Ok(counts
         .iter()
-        .map(|(n, d)| format!("{n}: {d}"))
-        .collect();
-    e.embed(&names)
+        .map(|&c| vecs.by_ref().take(c).collect())
+        .collect())
 }
 
+/// Score per category: mean of the whole-description cosine and the best item cosine.
+/// The description alone blurs neighbours (Development vs DevOps); one item alone
+/// over-rewards a single word match.
+pub fn scores(v: &[f32], cats: &[Vec<Vec<f32>>]) -> Vec<f32> {
+    let cos = |w: &Vec<f32>| v.iter().zip(w).map(|(x, y)| x * y).sum::<f32>();
+    cats.iter()
+        .map(|c| {
+            let best = c[1..].iter().map(cos).fold(f32::NEG_INFINITY, f32::max);
+            (cos(&c[0]) + best) / 2.0
+        })
+        .collect()
+}
+
+/// Category per text: argmax of `scores`, or `Uncategorized` on abstain.
 pub fn classify(
     e: &Embedder,
-    cats: &[Vec<f32>],
+    cats: &[Vec<Vec<f32>>],
     texts: &[String],
     min_score: f32,
     min_margin: f32,
@@ -79,11 +101,7 @@ pub fn classify(
     Ok(vecs
         .iter()
         .map(|v| {
-            let scores: Vec<f32> = cats
-                .iter()
-                .map(|c| v.iter().zip(c).map(|(x, y)| x * y).sum())
-                .collect();
-            pick(&scores, min_score, min_margin).map_or(UNCATEGORIZED, |i| CATEGORIES[i].0)
+            pick(&scores(v, cats), min_score, min_margin).map_or(UNCATEGORIZED, |i| CATEGORIES[i].0)
         })
         .collect())
 }

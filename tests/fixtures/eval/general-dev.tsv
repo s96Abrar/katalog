@@ -1,0 +1,133 @@
+url	title	folder	expected
+https://github.com/tokio-rs/tokio	GitHub - tokio-rs/tokio: A runtime for writing reliable asynchronous applications with Rust		Development
+https://react.dev/reference/react/useEffect	useEffect – React		Development
+https://git-scm.com/book/en/v2/Git-Branching-Rebasing	Git - Rebasing	Bookmarks bar	Development
+https://kotlinlang.org/docs/coroutines-overview.html	Coroutines | Kotlin Documentation	Android	Development
+https://regex101.com/	regex101: build, test, and debug regex		Development|Utilities
+https://jestjs.io/docs/getting-started	Getting Started · Jest		Development
+https://platform.openai.com/docs/guides/function-calling	Function calling - OpenAI API		AI & Machine Learning
+https://www.langchain.com/	LangChain		AI & Machine Learning
+https://www.deeplearning.ai/short-courses/	Short Courses | DeepLearning.AI		AI & Machine Learning|Learning
+https://docs.cursor.com/	Cursor Docs		AI & Machine Learning|Development
+https://www.midjourney.com/explore	Midjourney		AI & Machine Learning|Design
+https://www.promptingguide.ai/	Prompt Engineering Guide		AI & Machine Learning
+https://kubernetes.io/docs/concepts/workloads/pods/	Pods | Kubernetes		DevOps & Cloud
+https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions	Workflow syntax for GitHub Actions		DevOps & Cloud|Development
+https://dash.cloudflare.com/	Cloudflare Dashboard		DevOps & Cloud
+https://www.hetzner.com/cloud	Hetzner Cloud: cheap cloud servers		DevOps & Cloud
+https://grafana.com/docs/grafana/latest/	Grafana documentation		DevOps & Cloud
+https://railway.app/dashboard	Railway Dashboard		DevOps & Cloud
+https://portswigger.net/web-security/sql-injection	SQL injection | Web Security Academy		Security
+https://www.virustotal.com/gui/home/upload	VirusTotal		Security|Utilities
+https://krebsonsecurity.com/	Krebs on Security		Security|News
+https://mullvad.net/en	Mullvad VPN		Security
+https://owasp.org/www-project-top-ten/	OWASP Top Ten		Security
+https://www.shodan.io/	Shodan Search Engine		Security
+https://www.figma.com/community	Figma Community		Design
+https://fonts.adobe.com/	Adobe Fonts		Design
+https://heroicons.com/	Heroicons		Design
+https://mobbin.com/browse/ios/apps	Mobbin - iOS app design patterns		Design
+https://unsplash.com/	Beautiful Free Images & Pictures | Unsplash		Design
+https://m3.material.io/	Material Design 3		Design
+https://etherscan.io/	Etherscan: Ethereum Blockchain Explorer		Crypto & Trading
+https://metamask.io/	MetaMask		Crypto & Trading
+https://www.binance.com/en/futures/BTCUSDT	BTCUSDT Perpetual | Binance Futures		Crypto & Trading
+https://www.okx.com/trade-spot/eth-usdt	ETH/USDT spot trading | OKX		Crypto & Trading
+https://www.babypips.com/learn/forex	School of Pipsology: Learn forex trading		Crypto & Trading|Learning
+https://bitcoin.org/bitcoin.pdf	Bitcoin: A Peer-to-Peer Electronic Cash System		Crypto & Trading
+https://www.chase.com/	Chase Bank		Finance
+https://www.irs.gov/forms-instructions	Forms & Instructions | Internal Revenue Service		Finance
+https://www.nerdwallet.com/best/credit-cards	Best Credit Cards - NerdWallet		Finance
+https://www.revolut.com/	Revolut		Finance
+https://www.splitwise.com/	Splitwise		Finance
+https://www.paypal.com/myaccount/summary	PayPal: Summary		Finance
+https://www.amazon.com/dp/B0ABC12345	Anker USB-C Charger 65W : Electronics		Shopping
+https://www.bestbuy.com/site/apple-airpods-pro/6447382.p	Apple AirPods Pro - Best Buy		Shopping
+https://camelcamelcamel.com/	Amazon price tracker		Shopping
+https://www.zara.com/	ZARA		Shopping
+https://www.gsmarena.com/compare.php3	Compare phones - GSMArena		Shopping|Reference
+https://www.nike.com/w/mens-running-shoes	Men's Running Shoes. Nike.com		Shopping|Sports
+https://www.seriouseats.com/the-food-lab	The Food Lab | Serious Eats		Food & Cooking
+https://www.budgetbytes.com/one-pot-chicken-and-rice/	One Pot Chicken and Rice | Budget Bytes	Recipes	Food & Cooking
+https://www.bonappetit.com/recipe/bas-best-chocolate-chip-cookies	BA's Best Chocolate Chip Cookies		Food & Cooking
+https://www.yelp.com/search?find_desc=ramen	Top 10 Best Ramen near me		Food & Cooking
+https://www.indianhealthyrecipes.com/chicken-biryani-recipe/	Chicken Biryani Recipe		Food & Cooking
+https://www.opentable.com/	OpenTable restaurant reservations		Food & Cooking|Travel
+https://www.netflix.com/browse	Netflix		Movies & TV
+https://www.rottentomatoes.com/m/oppenheimer_2023	Oppenheimer | Rotten Tomatoes		Movies & TV
+https://www.max.com/	Max | Stream HBO		Movies & TV
+https://www.opensubtitles.org/	OpenSubtitles		Movies & TV|Utilities
+https://www.themoviedb.org/tv/1396	Breaking Bad (TV Series 2008-2013) — The Movie Database		Movies & TV
+https://www.criterion.com/current/top-10-lists	Top 10 Lists | The Criterion Collection		Movies & TV
+https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M	Today's Top Hits | Spotify		Music
+https://www.last.fm/user/someone	someone's Music Profile | Last.fm		Music
+https://music.youtube.com/	YouTube Music		Music
+https://pitchfork.com/reviews/albums/	Album Reviews | Pitchfork		Music|News
+https://overcast.fm/	Overcast podcast player		Music
+https://rateyourmusic.com/charts/	Top albums of all time | Rate Your Music		Music
+https://store.steampowered.com/app/1145360/Hades/	Hades on Steam		Gaming
+https://www.ign.com/reviews/games	Game Reviews - IGN		Gaming|News
+https://www.gog.com/	GOG.com		Gaming
+https://www.chess.com/play/online	Play Chess Online		Gaming
+https://www.protondb.com/	ProtonDB | Gaming reports for Linux		Gaming
+https://learn.unity.com/	Unity Learn		Gaming|Learning|Development
+https://www.bbc.com/news/world	World news - BBC News		News
+https://www.aljazeera.com/	Al Jazeera – Breaking News		News
+https://www.theverge.com/tech	Tech - The Verge		News
+https://www.economist.com/	The Economist		News
+https://www.npr.org/sections/news/	News : NPR		News
+https://www.ft.com/	Financial Times		News|Finance
+https://www.reddit.com/r/rust/	r/rust		Social|Development
+https://bsky.app/	Bluesky		Social
+https://www.threads.net/	Threads		Social
+https://www.quora.com/	Quora		Social|Reference
+https://www.pinterest.com/	Pinterest		Social|Design
+https://x.com/home	Home / X		Social
+https://www.coursera.org/learn/machine-learning	Machine Learning | Coursera		Learning|AI & Machine Learning
+https://www.duolingo.com/learn	Duolingo		Learning
+https://www.youtube.com/@3blue1brown	3Blue1Brown - YouTube		Learning
+https://www.freecodecamp.org/learn	freeCodeCamp		Learning|Development
+https://www.ted.com/talks	TED Talks		Learning
+https://www.semanticscholar.org/	Semantic Scholar | AI-powered research tool		Learning
+https://en.wikipedia.org/wiki/Byzantine_Empire	Byzantine Empire - Wikipedia		Reference
+https://www.google.com/maps	Google Maps		Reference
+https://www.accuweather.com/	AccuWeather		Reference
+https://www.wolframalpha.com/	WolframAlpha: Computational Intelligence		Reference
+https://duckduckgo.com/	DuckDuckGo		Reference
+https://www.ifixit.com/Guide/iPhone+13+Battery+Replacement/146145	iPhone 13 Battery Replacement - iFixit		Reference|Utilities
+https://www.ilovepdf.com/merge_pdf	Merge PDF files online		Utilities
+https://www.remove.bg/	Remove Background from Image		Utilities|Design
+https://www.qr-code-generator.com/	QR Code Generator		Utilities
+https://www.diffchecker.com/	Diffchecker - Compare text online		Utilities|Development
+https://rectangleapp.com/	Rectangle - window management for macOS		Utilities
+https://ninite.com/	Ninite - Install or Update Multiple Apps at Once		Utilities
+https://www.indeed.com/jobs?q=rust+developer	Rust Developer Jobs		Careers
+https://www.levels.fyi/	Levels.fyi - Salaries		Careers
+https://resume.io/	Resume Builder		Careers
+https://www.jobscan.co/	Jobscan ATS resume checker		Careers
+https://www.workatastartup.com/	Work at a Startup | Y Combinator		Careers
+https://boards.greenhouse.io/stripe	Jobs at Stripe		Careers
+https://www.booking.com/hotel/fr/le-marais.html	Hotel Le Marais, Paris		Travel
+https://www.google.com/travel/flights	Google Flights		Travel
+https://www.seat61.com/	The Man in Seat 61 - train travel		Travel
+https://www.hostelworld.com/	Hostelworld		Travel
+https://travel.state.gov/content/travel/en/passports.html	U.S. Passports		Travel
+https://www.seatguru.com/	SeatGuru		Travel
+https://www.espn.com/nba/	NBA on ESPN		Sports
+https://www.premierleague.com/tables	Premier League Table		Sports
+https://www.strava.com/dashboard	Strava		Sports|Health & Lifestyle
+https://www.formula1.com/en/racing/2026	F1 Schedule 2026		Sports
+https://www.atptour.com/en/rankings/singles	ATP Rankings		Sports
+https://www.ufc.com/events	UFC Events		Sports
+https://www.mayoclinic.org/diseases-conditions/migraine-headache/symptoms-causes/syc-20360201	Migraine - Symptoms and causes - Mayo Clinic		Health & Lifestyle
+https://www.myfitnesspal.com/	MyFitnessPal calorie counter		Health & Lifestyle|Food & Cooking
+https://www.sleepfoundation.org/sleep-hygiene	Sleep Hygiene		Health & Lifestyle
+https://www.psychologytoday.com/us/basics/anxiety	Anxiety | Psychology Today		Health & Lifestyle
+https://jamesclear.com/atomic-habits	Atomic Habits | James Clear		Health & Lifestyle
+https://www.nhs.uk/conditions/	Health A to Z - NHS		Health & Lifestyle
+http://localhost:3000/	localhost:3000		Uncategorized|Development
+https://www.google.com/	Google		Uncategorized|Reference
+https://mail.google.com/mail/u/0/#inbox	Inbox - Gmail		Uncategorized|Utilities|Social
+http://192.168.1.1/	Router Login		Uncategorized|Utilities
+https://bit.ly/3xYz	bit.ly/3xYz		Uncategorized
+https://calendar.google.com/	Google Calendar		Uncategorized|Utilities

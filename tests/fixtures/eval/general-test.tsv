@@ -1,0 +1,133 @@
+url	title	folder	expected
+https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html	What is Ownership? - The Rust Programming Language	Rust	Development
+https://www.typescriptlang.org/docs/handbook/2/generics.html	TypeScript: Documentation - Generics		Development
+https://code.visualstudio.com/docs/editor/debugging	Debugging in Visual Studio Code		Development
+https://www.hackingwithswift.com/100/swiftui	100 Days of SwiftUI		Development|Learning
+https://martinfowler.com/articles/microservices.html	Microservices	Read later	Development
+https://leetcode.com/problems/two-sum/	Two Sum - LeetCode	Interview prep	Development|Careers
+https://pytorch.org/tutorials/beginner/basics/intro.html	Learn the Basics — PyTorch Tutorials		AI & Machine Learning
+https://github.com/ggerganov/llama.cpp	GitHub - ggerganov/llama.cpp: LLM inference in C/C++		AI & Machine Learning|Development
+https://lmarena.ai/leaderboard	LMArena Leaderboard		AI & Machine Learning
+https://replicate.com/explore	Explore models – Replicate		AI & Machine Learning
+https://scikit-learn.org/stable/modules/ensemble.html	Ensembles: Gradient boosting, random forests, bagging		AI & Machine Learning
+https://jalammar.github.io/illustrated-transformer/	The Illustrated Transformer	ML	AI & Machine Learning|Learning
+https://docs.docker.com/compose/	Docker Compose overview		DevOps & Cloud
+https://developer.hashicorp.com/terraform/docs	Terraform Documentation		DevOps & Cloud
+https://fly.io/docs/	Fly.io Docs		DevOps & Cloud
+https://crontab.guru/	Crontab.guru - The cron schedule expression editor		DevOps & Cloud|Utilities
+https://www.namecheap.com/domains/	Domain Name Search | Namecheap		DevOps & Cloud
+https://nginx.org/en/docs/	nginx documentation	Server	DevOps & Cloud
+https://cve.mitre.org/	CVE - Common Vulnerabilities and Exposures		Security
+https://letsencrypt.org/docs/	Documentation - Let's Encrypt		Security|DevOps & Cloud
+https://bitwarden.com/	Bitwarden Open Source Password Manager		Security
+https://www.hackthebox.com/	Hack The Box: Hacking Training		Security|Learning
+https://gchq.github.io/CyberChef/	CyberChef		Security|Utilities
+https://www.ssllabs.com/ssltest/	SSL Server Test (Powered by Qualys SSL Labs)		Security
+https://coolors.co/	Coolors - The super fast color palettes generator		Design
+https://www.refactoringui.com/	Refactoring UI		Design
+https://lawsofux.com/	Laws of UX		Design
+https://www.awwwards.com/	Awwwards - Website Awards	Inspiration	Design
+https://www.appicon.co/	App Icon Generator		Design|Utilities
+https://tailwindui.com/components	Tailwind UI Components		Design|Development
+https://www.investopedia.com/terms/r/rsi.asp	Relative Strength Index (RSI)		Crypto & Trading|Finance
+https://defillama.com/	DefiLlama - DeFi Dashboard		Crypto & Trading
+https://github.com/freqtrade/freqtrade	GitHub - freqtrade/freqtrade: Free, open source crypto trading bot		Crypto & Trading|Development
+https://app.uniswap.org/	Uniswap Interface		Crypto & Trading
+https://glassnode.com/	Glassnode - On-chain market intelligence		Crypto & Trading
+https://www.tradingview.com/chart/	TradingView chart		Crypto & Trading
+https://www.ynab.com/	YNAB: You Need A Budget		Finance
+https://investor.vanguard.com/	Vanguard: Index funds, ETFs		Finance
+https://docs.stripe.com/payments	Stripe Payments documentation		Finance|Development
+https://www.bogleheads.org/wiki/Three-fund_portfolio	Three-fund portfolio - Bogleheads		Finance
+https://www.policygenius.com/	Policygenius: compare insurance quotes		Finance
+https://www.xe.com/currencyconverter/	Xe Currency Converter		Finance|Utilities
+https://www.ikea.com/us/en/p/billy-bookcase-white-00263850/	BILLY Bookcase, white - IKEA		Shopping
+https://www.uniqlo.com/us/en/men/outerwear	Men's Outerwear | UNIQLO		Shopping
+https://www.walmart.com/cart	Walmart.com Cart		Shopping
+https://www.temu.com/	Temu		Shopping
+https://www.lego.com/en-us/themes/technic	LEGO Technic sets	Gifts	Shopping
+https://www.lindt.com/shop/gifts	Lindt Chocolate Shop - gift boxes		Shopping|Food & Cooking
+https://cooking.nytimes.com/recipes/1015819-chocolate-chip-cookies	Chocolate Chip Cookies Recipe - NYT Cooking		Food & Cooking
+https://www.ubereats.com/	Uber Eats		Food & Cooking
+https://www.kingarthurbaking.com/recipes/sourdough-bread	Sourdough Bread Recipe | King Arthur Baking		Food & Cooking
+https://www.instacart.com/	Instacart		Food & Cooking|Shopping
+https://www.thekitchn.com/how-to-cook-rice	How To Cook Rice on the Stove | Kitchn		Food & Cooking
+https://www.allrecipes.com/recipe/10813/best-chocolate-chip-cookies/	Best Chocolate Chip Cookies		Food & Cooking
+https://letterboxd.com/film/parasite-2019/	Parasite (2019) • Letterboxd		Movies & TV
+https://www.justwatch.com/us	JustWatch - streaming guide		Movies & TV
+https://myanimelist.net/anime/5114	Fullmetal Alchemist: Brotherhood - MyAnimeList		Movies & TV
+https://www.plex.tv/	Plex: stream movies and TV		Movies & TV
+https://www.hulu.com/hub/tv	Watch TV Shows Online | Hulu		Movies & TV
+https://www.tvmaze.com/shows/82/game-of-thrones	Game of Thrones | TVmaze		Movies & TV
+https://bandcamp.com/	Bandcamp		Music
+https://genius.com/Kendrick-lamar-humble-lyrics	Kendrick Lamar – HUMBLE. Lyrics | Genius		Music
+https://www.ultimate-guitar.com/	Ultimate Guitar Tabs		Music
+https://www.discogs.com/	Discogs - Music Database and Marketplace		Music
+https://radio.garden/	Radio Garden		Music
+https://musescore.com/sheetmusic	Free sheet music | MuseScore		Music|Learning
+https://www.nexusmods.com/skyrimspecialedition	Skyrim Special Edition Nexus - Mods		Gaming
+https://docs.godotengine.org/en/stable/	Godot Docs		Gaming|Development
+https://howlongtobeat.com/	HowLongToBeat		Gaming
+https://minecraft.wiki/w/Crafting	Crafting – Minecraft Wiki		Gaming|Reference
+https://www.speedrun.com/	speedrun.com		Gaming
+https://liquipedia.net/valorant/	Valorant esports wiki - Liquipedia		Gaming
+https://apnews.com/	Associated Press News		News
+https://arstechnica.com/	Ars Technica		News
+https://lobste.rs/	Lobsters		News|Social
+https://techcrunch.com/category/startups/	Startups | TechCrunch		News
+https://news.google.com/	Google News		News
+https://www.axios.com/	Axios		News
+https://mastodon.social/explore	Explore - Mastodon		Social
+https://web.whatsapp.com/	WhatsApp Web		Social
+https://www.messenger.com/	Messenger		Social
+https://web.telegram.org/	Telegram Web		Social
+https://www.meetup.com/	Meetup		Social
+https://www.linkedin.com/feed/	Feed | LinkedIn		Social|Careers
+https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/	Introduction to Algorithms | MIT OpenCourseWare		Learning
+https://brilliant.org/	Brilliant | Learn interactively		Learning
+https://scholar.google.com/	Google Scholar		Learning|Reference
+https://cs50.harvard.edu/x/	CS50x: Introduction to Computer Science		Learning
+https://ankiweb.net/	AnkiWeb flashcards		Learning
+https://www.youtube.com/@kurzgesagt	Kurzgesagt – In a Nutshell - YouTube		Learning|Movies & TV
+https://www.merriam-webster.com/dictionary/serendipity	Serendipity Definition & Meaning - Merriam-Webster		Reference
+https://www.timeanddate.com/worldclock/	The World Clock		Reference|Utilities
+https://support.apple.com/en-us/102650	Mac keyboard shortcuts - Apple Support		Reference
+https://archive.org/	Internet Archive		Reference
+https://www.thesaurus.com/	Thesaurus.com		Reference
+https://www.openstreetmap.org/	OpenStreetMap		Reference
+https://temp-mail.org/	Temp Mail - Disposable Temporary Email		Utilities
+https://speed.cloudflare.com/	Internet Speed Test		Utilities
+https://smallpdf.com/compress-pdf	Compress PDF		Utilities
+https://jsonformatter.org/	JSON Formatter		Utilities|Development
+https://wetransfer.com/	WeTransfer | Send large files		Utilities
+https://www.deepl.com/translator	DeepL Translate		Utilities|AI & Machine Learning
+https://wellfound.com/jobs	Startup Jobs | Wellfound		Careers
+https://remoteok.com/	Remote OK | Remote jobs		Careers
+https://www.techinterviewhandbook.org/	Tech Interview Handbook		Careers
+https://news.ycombinator.com/item?id=42575537	Ask HN: Who is hiring?		Careers
+https://www.overleaf.com/latex/templates/tagged/cv	CV templates - Overleaf		Careers
+https://www.pramp.com/	Pramp mock interviews		Careers
+https://www.skyscanner.net/	Skyscanner: cheap flights		Travel
+https://www.lonelyplanet.com/japan	Japan travel guide - Lonely Planet		Travel
+https://www.rome2rio.com/	Rome2Rio		Travel
+https://www.kayak.com/	KAYAK		Travel
+https://www.atlasobscura.com/	Atlas Obscura	Trip ideas	Travel
+https://www.visitportugal.com/en	Visit Portugal		Travel
+https://www.espncricinfo.com/live-cricket-score	Live Cricket Score		Sports
+https://www.flashscore.com/	Flashscore: live scores		Sports
+https://www.nba.com/standings	NBA Standings		Sports
+https://www.transfermarkt.com/	Transfermarkt		Sports
+https://www.olympics.com/	Olympics		Sports
+https://www.sofascore.com/	Sofascore		Sports
+https://www.headspace.com/	Headspace meditation		Health & Lifestyle
+https://quran.com/	Quran.com		Health & Lifestyle
+https://www.nerdfitness.com/blog/beginner-body-weight-workout-burn-fat-build-muscle/	Beginner Bodyweight Workout		Health & Lifestyle|Sports
+https://www.webmd.com/drugs/	Drugs & Medications		Health & Lifestyle
+https://www.biblegateway.com/	Bible Gateway		Health & Lifestyle
+https://zenhabits.net/	Zen Habits		Health & Lifestyle
+https://example.com/	Example Domain		Uncategorized
+https://drive.google.com/drive/my-drive	My Drive - Google Drive		Uncategorized|Utilities
+https://docs.google.com/document/d/1abc/edit	Untitled document - Google Docs		Uncategorized|Utilities
+https://www.notion.so/	Notion		Uncategorized|Utilities
+https://www.someones-blog.com/	Home		Uncategorized
+https://www.dropbox.com/home	Files - Dropbox		Uncategorized|Utilities

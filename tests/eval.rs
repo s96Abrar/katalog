@@ -1,6 +1,8 @@
 //! G-3 categorisation eval and NFR-PERF-1 timing. Both are `#[ignore]`d:
 //! the eval reads the owner's private labelled set, the timing needs the model.
 //! Run: `cargo test --release --test eval -- --ignored --nocapture`
+//! Public set: `KATALOG_EVAL_TSV=tests/fixtures/eval/general-dev.tsv` (tune) or
+//! `general-test.tsv` (held out; check once, never tune on it).
 
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -85,11 +87,7 @@ fn eval_accuracy() {
 
     let mut scores: Vec<Option<Vec<f32>>> = vec![None; n];
     for (&i, v) in pending.iter().zip(&vecs) {
-        let s: Vec<f32> = cats
-            .iter()
-            .map(|c| v.iter().zip(c).map(|(x, y)| x * y).sum())
-            .collect();
-        scores[i] = Some(s);
+        scores[i] = Some(embed::scores(v, &cats));
     }
 
     // (lenient, strict) hit counts for a prediction per row.
