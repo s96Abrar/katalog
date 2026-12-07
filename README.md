@@ -92,7 +92,7 @@ Options:
 - `--no-model`: domain rules only. No download, no network.
 - `KATALOG_MODEL_DIR=/path`: read `config.json`, `tokenizer.json` and `model.safetensors` from that directory and never download. Use this for air-gapped machines.
 
-Accuracy on the author's own bookmarks (217 labelled, not published): rules plus model reach 77.9% lenient top-1 (169/217; 61.8% strict, first label only). Rules alone reach 20.7% lenient. A 10,000-bookmark run takes about 40 s on an Apple Silicon laptop, including model load. Your numbers will vary.
+Accuracy (lenient top-1 = any acceptable label; strict = first label only): 72.0% lenient / 67.4% strict on a public held-out set (`tests/fixtures/eval/general-test.tsv`, 132 rows), and 78.3% / 63.1% on the author's own 217 labelled bookmarks (not published). Rules alone reach 8–21%. A 10,000-bookmark run takes about 35 s on an Apple Silicon laptop, including model load. Your numbers will vary; details in `docs/research/categorisation-eval.md`.
 
 ## Privacy
 

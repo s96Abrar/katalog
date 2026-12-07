@@ -18,7 +18,7 @@ Updated: 2026-12-07   Environment tested: local macOS (Apple Silicon), release b
 ## Performance (NFR-PERF-1)
 Measured 2026-12-07, release build, Apple Silicon laptop CPU (`tests/eval.rs::perf_10k`):
 - Dedupe 10k: 0.007 s (budget < 1 s) ✅
-- Categorise 10k end-to-end with the model (load + embed + classify): 39.5 s (budget < 90 s) ✅
+- Categorise 10k end-to-end with the model (load + embed + classify): 39.5 s; 34.3 s after item anchors (budget < 90 s) ✅
 
 ## Categorisation eval (G-3)
 Eval set: 217 of the owner's real bookmarks (untracked, ADR-12); rules cover 28, model handles 189.
@@ -35,6 +35,9 @@ Eval set: 217 of the owner's real bookmarks (untracked, ADR-12); rules cover 28,
 
 History (for honesty about selection on the eval set): first run without a query instruction reached lenient 73.7% / strict 58.5% and stopped at the gate. One method change was then made, not tuned: bge-small's documented query instruction (`Represent this sentence for searching relevant passages: `) prepended to bookmark texts. No labels, taxonomy or rules were changed. The margin rule never helped on this set; it stays at 0.00.
 Main remaining confusions: AI vs DevOps & Cloud / Development on GitHub repos, Shopping vs Food & Cooking for food shops.
+
+### Item anchors and public eval set (2026-12-07)
+Category score now also matches each comma item of the description. Public held-out test: 63.6% → 72.7% lenient; private: 77.9% → 78.3% lenient, 61.8% → 63.1% strict. Full method, sets, rejected options and remaining errors: `docs/research/categorisation-eval.md`.
 
 ## Build log
 IP-00 … IP-13 implemented (Claude Haiku per step, reviewed and committed one commit per step). Reviewer fixes on top of implementer output: Firefox zero `dateAdded` → None (IP-05), `apt-get update` in CI (IP-10), category vectors embedded once (IP-11b), bge query instruction (IP-11c), README skip-list correction (IP-12).
