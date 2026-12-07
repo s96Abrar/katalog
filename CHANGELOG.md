@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-07
+
 ### Added
 - Read Netscape HTML exports from Chrome, Firefox and Safari.
 - Read Chrome `Bookmarks` JSON, Firefox JSON backups, Firefox `jsonlz4` backups and Firefox `places.sqlite`, plus Safari `Bookmarks.plist`.
@@ -19,3 +21,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - JSON (`"katalog": 1`) and Netscape HTML output.
 - Atomic output with no-clobber protection; `--force` overwrites.
 - Release binaries for `x86_64` and `aarch64` on Linux (static musl) and macOS, with SHA-256 checksums, build provenance attestations and an `install.sh` script.
+
+[Unreleased]: https://github.com/s96Abrar/katalog/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/s96Abrar/katalog/releases/tag/v0.1.0

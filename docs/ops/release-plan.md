@@ -18,7 +18,7 @@ Asset name: `katalog-<target>.tar.gz` + `.sha256` (no version, so `releases/late
 **Repo visibility (ADR-10 / Q-1):** the repo is private today. ARM Linux hosted runners, artifact attestations and a public `install.sh` need it public. If it stays private: drop the `aarch64-unknown-linux-musl` leg or cross-build it, and users download with `gh release download -R s96Abrar/katalog -p 'katalog-<target>.tar.gz'`.
 
 ## Release checklist (each version)
-1. All CI green on `main`, including `cargo deny` and the model eval job.
+1. All CI green on `main`, including `cargo deny`. No CI eval job (ADR-12): run the eval locally per `docs/research/categorisation-eval.md` §6; private lenient ≥ 75%.
 2. Update `CHANGELOG.md` (move items from Unreleased), bump `version` in `Cargo.toml`, `cargo build` to refresh `Cargo.lock`, commit `chore: release vX.Y.Z`.
 3. Run release workflow via **workflow_dispatch** (dry run: builds 4 targets, no release). All green.
 4. Manual smoke test on macOS: download artifact, run `katalog --version`, merge two fixture files, import the HTML into Safari/Chrome/Firefox once.
