@@ -89,6 +89,7 @@ fn default_group_categorises_by_rules_and_sorts() {
         .map(|b| {
             (
                 b.category.clone(),
+                b.subcategory.clone(),
                 std::cmp::Reverse(b.added),
                 b.url.clone(),
             )
@@ -309,4 +310,60 @@ fn proxy_needs_fetch_and_a_valid_url() {
         .assert()
         .code(1)
         .stderr(predicates::str::contains("--proxy ftp://x"));
+}
+
+#[test]
+fn rules_file_puts_matching_urls_in_own_category() {
+    let dir = scratch("rules");
+    let rules = dir.join("rules.json");
+    fs::write(
+        &rules,
+        r#"[{"category": "GitHub", "match": ["github.com"]}]"#,
+    )
+    .unwrap();
+    let out = katalog()
+        .arg("--no-model")
+        .arg("--rules")
+        .arg(&rules)
+        .arg(fixture("chrome_export.html"))
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let got = json_bookmarks(&out);
+    let gh: Vec<_> = got
+        .iter()
+        .filter(|b| b.url.contains("github.com"))
+        .collect();
+    assert!(!gh.is_empty());
+    assert!(gh.iter().all(|b| b.category.as_deref() == Some("GitHub")));
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn bad_rules_file_and_folder_group_are_errors() {
+    let dir = scratch("badrules");
+    let rules = dir.join("rules.json");
+    fs::write(
+        &rules,
+        r#"[{"category": "GitHub", "match": ["https://github.com"]}]"#,
+    )
+    .unwrap();
+    katalog()
+        .arg("--rules")
+        .arg(&rules)
+        .arg(fixture("chrome_export.html"))
+        .assert()
+        .code(1)
+        .stderr(predicates::str::contains("rules.json"))
+        .stderr(predicates::str::contains("without scheme"));
+    katalog()
+        .args(["--group", "folder", "--rules"])
+        .arg(&rules)
+        .arg(fixture("chrome_export.html"))
+        .assert()
+        .code(1)
+        .stderr(predicates::str::contains("--rules needs --group category"));
+    let _ = fs::remove_dir_all(&dir);
 }

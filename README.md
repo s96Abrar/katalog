@@ -51,7 +51,7 @@ katalog -g folder chrome/Bookmarks safari.html -o merged.html
 katalog --no-model export.html > katalog.json
 ```
 
-Options: `-o FILE` (default stdout), `-f json|html` (default: from the `-o` extension, else JSON), `-g category|folder` (default `category`), `--no-model`, `--fetch` (read page info, see Privacy), `--proxy URL` (route `--fetch` through a proxy), `--force` (overwrite `-o`), `-q` (no summary). Run `katalog --help` for the full list and default file paths.
+Options: `-o FILE` (default stdout), `-f json|html` (default: from the `-o` extension, else JSON), `-g category|folder` (default `category`), `--no-model`, `--fetch` (read page info, see Privacy), `--proxy URL` (route `--fetch` through a proxy), `--rules FILE` (your own URL categories, see below), `--force` (overwrite `-o`), `-q` (no summary). Run `katalog --help` for the full list and default file paths.
 
 Output goes to stdout or `-o`; the summary and any errors go to stderr, so `katalog a.html > out.json` gives clean JSON. Output files are created with mode `0600` (readable only by you), because bookmarks are private. An existing `-o` file is never overwritten without `--force`, and an output path that is also an input is refused.
 
@@ -81,7 +81,32 @@ Development · AI & Machine Learning · DevOps & Cloud · Security · Design · 
 
 Well-known single-purpose sites are matched by domain rules. The rest go to the embedding model, which abstains to `Uncategorized` when unsure. Multi-topic hosts such as github.com are decided from the title.
 
-## Categorisation model
+## Custom URL rules
+
+`--rules FILE` gives URLs their own category, checked before the built-in rules and the model. Each rule can list its own subcategories; the model then picks one per bookmark from those names and descriptions. The file is JSON:
+
+```json
+[
+  {
+    "category": "GitHub",
+    "match": ["github.com"],
+    "subcategories": {
+      "Skills": "agent skills, Claude Code skills, Claude plugins, MCP servers, prompts",
+      "Utilities": "command line tools, system utilities, file converters, scripts",
+      "Security": "penetration testing, vulnerability scanners, malware analysis, encryption"
+    }
+  },
+  { "category": "GitLab", "match": ["gitlab.com"] },
+  { "category": "HF Datasets", "match": ["huggingface.co/datasets"] }
+]
+```
+
+- `match`: a host, or a host plus a path prefix. A host also matches its subdomains (`github.com` matches `gist.github.com`, but not `owner.github.io`). `www.` is ignored, and so are case and a trailing `/`. `huggingface.co/datasets` matches `/datasets/x` but not `/datasetsx`.
+- The first matching rule wins. Each category name may appear in only one rule.
+- `subcategories`: a name and a comma-separated description, like the built-in categories. Write the kinds of repos you keep; the description decides the match. Omit `subcategories` to keep the category flat. With `--no-model`, rule categories are always flat.
+- HTML output nests them, e.g. `GitHub/Skills/…`. JSON output adds a `"subcategory"` field.
+- `--fetch` works for rule bookmarks too. A repo's page description is usually its one-line summary.
+
 
 Katalog uses `BAAI/bge-small-en-v1.5` (MIT licence), pinned to a revision and verified by size and SHA-256. The first run downloads about **133 MB** from Hugging Face. It is cached at:
 

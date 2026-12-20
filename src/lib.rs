@@ -75,6 +75,10 @@ pub struct Args {
     #[arg(long, requires = "fetch", value_name = "URL")]
     pub proxy: Option<String>,
 
+    /// URL rules file (JSON): matching URLs get their own category and subcategories (see README)
+    #[arg(long, value_name = "FILE")]
+    pub rules: Option<PathBuf>,
+
     /// Overwrite existing output file
     #[arg(long)]
     pub force: bool,
@@ -112,6 +116,11 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
         Some(p) => Some(ureq::Proxy::new(p).map_err(|e| anyhow::anyhow!("--proxy {p}: {e}"))?),
         None => None,
     };
+    let rules = match &args.rules {
+        Some(_) if args.group == Group::Folder => bail!("--rules needs --group category"),
+        Some(path) => categorize::custom::load(path)?,
+        None => Vec::new(),
+    };
     let mut all = Vec::new();
     for path in &args.inputs {
         all.extend(read_input(path)?);
@@ -128,11 +137,18 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
     let mut bookmarks = deduped.bookmarks;
     let by_category = args.group == Group::Category;
     if by_category {
-        categorize::categorize(&mut bookmarks, !args.no_model, args.fetch, proxy.as_ref())?;
+        categorize::categorize(
+            &mut bookmarks,
+            !args.no_model,
+            args.fetch,
+            proxy.as_ref(),
+            &rules,
+        )?;
         // Newest first; Reverse(None) sorts after every date, so undated go last.
         bookmarks.sort_by_key(|b| {
             (
                 b.category.clone(),
+                b.subcategory.clone(),
                 std::cmp::Reverse(b.added),
                 b.url.clone(),
             )
