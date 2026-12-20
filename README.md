@@ -51,7 +51,7 @@ katalog -g folder chrome/Bookmarks safari.html -o merged.html
 katalog --no-model export.html > katalog.json
 ```
 
-Options: `-o FILE` (default stdout), `-f json|html` (default: from the `-o` extension, else JSON), `-g category|folder` (default `category`), `--no-model`, `--force` (overwrite `-o`), `-q` (no summary). Run `katalog --help` for the full list and default file paths.
+Options: `-o FILE` (default stdout), `-f json|html` (default: from the `-o` extension, else JSON), `-g category|folder` (default `category`), `--no-model`, `--fetch` (read page info, see Privacy), `--proxy URL` (route `--fetch` through a proxy), `--force` (overwrite `-o`), `-q` (no summary). Run `katalog --help` for the full list and default file paths.
 
 Output goes to stdout or `-o`; the summary and any errors go to stderr, so `katalog a.html > out.json` gives clean JSON. Output files are created with mode `0600` (readable only by you), because bookmarks are private. An existing `-o` file is never overwritten without `--force`, and an output path that is also an input is refused.
 
@@ -90,6 +90,7 @@ Katalog uses `BAAI/bge-small-en-v1.5` (MIT licence), pinned to a revision and ve
 
 Options:
 - `--no-model`: domain rules only. No download, no network.
+- `--fetch`: better accuracy for bookmarks the domain rules miss. Katalog reads the start of each page, up to `</head>` and at most 64 KB, and adds its meta description to the model input. On the public held-out set this raises accuracy from 72.0% to 75.0% lenient and from 67.4% to 71.2% strict. It is off by default and makes network requests (see Privacy). The first run takes longer (up to 16 pages at a time, 5 s timeout each; about 14 s per 125 pages). Results are cached, so later runs skip pages already seen.
 - `KATALOG_MODEL_DIR=/path`: read `config.json`, `tokenizer.json` and `model.safetensors` from that directory and never download. Use this for air-gapped machines.
 
 Accuracy (lenient top-1 = any acceptable label; strict = first label only): 72.0% lenient / 67.4% strict on a public held-out set (`tests/fixtures/eval/general-test.tsv`, 132 rows), and 78.3% / 63.1% on the author's own 217 labelled bookmarks (not published). Rules alone reach 8–21%. A 10,000-bookmark run takes about 35 s on an Apple Silicon laptop, including model load. Your numbers will vary; details in `docs/research/categorisation-eval.md`.
@@ -97,6 +98,19 @@ Accuracy (lenient top-1 = any acceptable label; strict = first label only): 72.0
 ## Privacy
 
 Katalog has no telemetry and no accounts. Your bookmarks never leave your machine. The only network call is the one-time, hash-verified model download, and it is skipped with `--no-model` or `KATALOG_MODEL_DIR`.
+
+`--fetch` is the exception, and only when you pass it. Each site the rules miss then sees one request from your IP address for that page. Katalog limits what is sent and read:
+- HTTPS only; `http://` links are upgraded, other schemes are skipped.
+- The query string, fragment and any `user:password@` are removed before the request.
+- No cookies, no Referer, and a generic User-Agent.
+- Hosts that are or resolve to private, loopback, link-local or CGNAT addresses (`localhost`, `*.local`, `192.168.*`, `10.*`, `169.254.*`, `fd00::/8` and similar) are never contacted. The check runs on the exact addresses used to connect, so DNS rebinding cannot slip one in. Redirects are checked the same way at each hop, up to 3.
+- Only the page head is read and only the description is kept. The output does not include it.
+- Descriptions are cached in `page-info.json` in the model cache directory, mode `0600`. Keys are SHA-256 hashes of the stripped URL, not the URL itself. Entries never expire; delete the file to refetch.
+- To hide your IP address from sites, use `--proxy URL`. It applies only to `--fetch`; the model download never uses it. Supported schemes: `http://`, `https://`, `socks4://`, `socks4a://`, `socks5://` and `socks5h://`. With `socks5h://` or an HTTP proxy, the proxy also does the DNS lookups. The proxy address itself is exempt from the private-address check. Ways to get a proxy:
+  - **SSH tunnel** to any server you can log in to: `ssh -N -D 1080 user@server`, then `katalog --fetch --proxy socks5h://127.0.0.1:1080 …`. Sites see the server's IP.
+  - **VPN provider SOCKS5 proxy**: some providers offer one inside the tunnel, e.g. Mullvad's `socks5h://10.64.0.1:1080`. A system-wide VPN needs no `--proxy` at all.
+  - **Tor**: `--proxy socks5h://127.0.0.1:9050`. Expect slower runs and more blocked pages.
+- Without `--proxy`, `--fetch` follows the standard `ALL_PROXY`/`HTTPS_PROXY`/`HTTP_PROXY` and `NO_PROXY` variables, as the model download does.
 
 ## Importing the output
 

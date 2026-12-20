@@ -295,3 +295,18 @@ fn quiet_prints_nothing_on_success() {
         .success()
         .stderr("");
 }
+
+#[test]
+fn proxy_needs_fetch_and_a_valid_url() {
+    katalog()
+        .args(["--proxy", "socks5h://127.0.0.1:1080"])
+        .arg(fixture("chrome_export.html"))
+        .assert()
+        .code(2);
+    katalog()
+        .args(["--fetch", "--proxy", "ftp://x"])
+        .arg(fixture("chrome_export.html"))
+        .assert()
+        .code(1)
+        .stderr(predicates::str::contains("--proxy ftp://x"));
+}

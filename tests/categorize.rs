@@ -91,7 +91,7 @@ fn categories_match_doc() {
 #[test]
 fn categorize_sets_rule_hits_and_fallback() {
     let mut v = vec![bm("https://docs.rs/serde"), bm("https://example.org/")];
-    categorize(&mut v, false).unwrap();
+    categorize(&mut v, false, false, None).unwrap();
     assert_eq!(v[0].category.as_deref(), Some("Development"));
     assert_eq!(v[1].category.as_deref(), Some("Uncategorized"));
 }

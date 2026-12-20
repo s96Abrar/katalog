@@ -67,6 +67,14 @@ pub struct Args {
     #[arg(long)]
     pub no_model: bool,
 
+    /// Better accuracy: read the <head> of public pages the rules miss (network; see README)
+    #[arg(long, conflicts_with = "no_model")]
+    pub fetch: bool,
+
+    /// Send --fetch requests through this proxy, e.g. socks5h://127.0.0.1:1080 (not the model download)
+    #[arg(long, requires = "fetch", value_name = "URL")]
+    pub proxy: Option<String>,
+
     /// Overwrite existing output file
     #[arg(long)]
     pub force: bool,
@@ -100,6 +108,10 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
             bail!("output is also an input: {}", path.display());
         }
     }
+    let proxy = match &args.proxy {
+        Some(p) => Some(ureq::Proxy::new(p).map_err(|e| anyhow::anyhow!("--proxy {p}: {e}"))?),
+        None => None,
+    };
     let mut all = Vec::new();
     for path in &args.inputs {
         all.extend(read_input(path)?);
@@ -116,7 +128,7 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
     let mut bookmarks = deduped.bookmarks;
     let by_category = args.group == Group::Category;
     if by_category {
-        categorize::categorize(&mut bookmarks, !args.no_model)?;
+        categorize::categorize(&mut bookmarks, !args.no_model, args.fetch, proxy.as_ref())?;
         // Newest first; Reverse(None) sorts after every date, so undated go last.
         bookmarks.sort_by_key(|b| {
             (

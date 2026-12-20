@@ -27,6 +27,7 @@ Lenient = the prediction is any acceptable label. Strict = the prediction is the
 | Model, description only, no query prefix | — | — | 73.7% / 58.5% |
 | Model, description only, bge query prefix (IP-11c) | 69.7% / 62.9% | 63.6% / 59.1% | 77.9% / 61.8% |
 | **Model, description + item anchors (shipped)** | **78.8% / 72.0%** | **72.7% / 68.2%** | **78.3% / 63.1%** |
+| Same + `--fetch` page description (opt-in, ADR-13; 2026-12-20) | 81.1% / 74.2% | 75.0% / 71.2% | not run (would send private URLs) |
 
 Cells are lenient / strict at each set's best grid point. The shipped thresholds (0.50 / 0.00) are best on dev and private; on public test they give 72.0% / 67.4%, against 72.7% / 68.2% at 0.45.
 
@@ -75,6 +76,8 @@ KATALOG_EVAL_TSV=tests/fixtures/eval/general-dev.tsv cargo test --release --test
 KATALOG_EVAL_TSV=tests/fixtures/eval/general-test.tsv cargo test --release --test eval eval_accuracy -- --ignored --nocapture
 # private G-3 gate (owner's machine only)
 cargo test --release --test eval eval_accuracy -- --ignored --nocapture
+# --fetch variant (network; public sets only)
+KATALOG_EVAL_FETCH=1 KATALOG_EVAL_TSV=tests/fixtures/eval/general-dev.tsv cargo test --release --test eval eval_accuracy -- --ignored --nocapture
 # timing
 cargo test --release --test eval perf_10k -- --ignored --nocapture
 ```

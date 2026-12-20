@@ -13,9 +13,14 @@ pub const MIN_SCORE: f32 = 0.50;
 pub const MIN_MARGIN: f32 = 0.0;
 
 /// Text fed to the model: `"{title} | {host} {path words} | {last folder name}"`.
-pub fn bookmark_text(b: &Bookmark) -> String {
+pub fn bookmark_text(b: &Bookmark, description: Option<&str>) -> String {
     let folder = b.folder.last().map_or("", String::as_str);
-    format!("{} | {} | {}", b.title, location(&b.url), folder)
+    let mut t = format!("{} | {} | {}", b.title, location(&b.url), folder);
+    if let Some(d) = description {
+        t += " | ";
+        t += d;
+    }
+    t
 }
 
 /// `host path-words`, or the raw URL when it has no host or does not parse.
@@ -184,7 +189,7 @@ mod tests {
             &["Toolbar", "Dev"],
         );
         assert_eq!(
-            bookmark_text(&b),
+            bookmark_text(&b, None),
             "Learn | rust-lang.org learn get started html | Dev"
         );
     }
@@ -192,13 +197,13 @@ mod tests {
     #[test]
     fn bookmark_text_without_path_or_folder() {
         let b = bm("https://example.com/", "Home", &[]);
-        assert_eq!(bookmark_text(&b), "Home | example.com | ");
+        assert_eq!(bookmark_text(&b, None), "Home | example.com | ");
     }
 
     #[test]
     fn bookmark_text_unparseable_uses_raw_url() {
         let b = bm("not a url", "Odd", &["Other"]);
-        assert_eq!(bookmark_text(&b), "Odd | not a url | Other");
+        assert_eq!(bookmark_text(&b, None), "Odd | not a url | Other");
     }
 
     #[test]
