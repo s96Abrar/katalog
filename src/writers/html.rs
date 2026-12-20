@@ -18,16 +18,27 @@ const HEADER: &str = r#"<!DOCTYPE NETSCAPE-Bookmark-file-1>
 "#;
 
 pub fn write(bookmarks: &[Bookmark], by_category: bool, w: &mut impl Write) -> io::Result<()> {
-    let paths: Vec<Vec<String>> = bookmarks
+    let mut paths: Vec<Vec<String>> = bookmarks
         .iter()
         .map(|b| {
             if by_category {
-                vec![b.category.clone().unwrap_or_else(|| "Uncategorized".into())]
+                let cat = b.category.clone().unwrap_or_else(|| "Uncategorized".into());
+                [cat].into_iter().chain(site(&b.url)).collect()
             } else {
                 b.folder.clone()
             }
         })
         .collect();
+    // A site gets its own subfolder only with 2+ bookmarks in the category; singles stay loose.
+    let mut count: HashMap<Vec<String>, usize> = HashMap::new();
+    for p in paths.iter().filter(|p| by_category && p.len() == 2) {
+        *count.entry(p.clone()).or_default() += 1;
+    }
+    for p in paths.iter_mut() {
+        if count.get(p) == Some(&1) {
+            p.truncate(1);
+        }
+    }
 
     // Sort key: first-seen index of each ancestor path, so every folder's items are contiguous.
     let mut first: HashMap<&[String], usize> = HashMap::new();
@@ -110,4 +121,46 @@ fn esc_text(s: &str) -> String {
 
 fn esc_attr(s: &str) -> String {
     html_escape::encode_double_quoted_attribute(&s.replace(['\r', '\n', '\t'], " ")).into_owned()
+}
+
+/// Site a bookmark comes from: host minus `www.`; `None` for hostless URLs (mailto:, javascript:).
+fn site(url: &str) -> Option<String> {
+    let u = url::Url::parse(url.trim()).ok()?;
+    let host = u.host_str()?;
+    Some(host.strip_prefix("www.").unwrap_or(host).to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn bm(url: &str, added: i64) -> Bookmark {
+        Bookmark {
+            url: url.into(),
+            title: url.into(),
+            added: Some(added),
+            category: Some("Dev".into()),
+            ..Bookmark::default()
+        }
+    }
+
+    #[test]
+    fn category_groups_repeat_sites_into_subfolders() {
+        let input = [
+            bm("https://github.com/a", 3),
+            bm("https://example.org/x", 2),
+            bm("https://www.github.com/b", 1),
+        ];
+        let mut buf = Vec::new();
+        write(&input, true, &mut buf).unwrap();
+        let out = String::from_utf8(buf).unwrap();
+        let pos = |s: &str| out.find(s).unwrap_or_else(|| panic!("missing {s}\n{out}"));
+        // github.com has 2 -> subfolder keeping input (newest-first) order; example.org has 1 -> loose.
+        assert!(
+            pos("<H3>github.com</H3>") < pos("github.com/a")
+                && pos("github.com/a") < pos("github.com/b")
+        );
+        assert!(!out.contains("<H3>example.org</H3>"));
+        assert!(pos("<H3>Dev</H3>") < pos("example.org/x"));
+    }
 }

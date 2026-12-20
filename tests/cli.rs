@@ -86,7 +86,13 @@ fn default_group_categorises_by_rules_and_sorts() {
     }
     let keys: Vec<_> = got
         .iter()
-        .map(|b| (b.category.clone(), b.title.to_lowercase(), b.url.clone()))
+        .map(|b| {
+            (
+                b.category.clone(),
+                std::cmp::Reverse(b.added),
+                b.url.clone(),
+            )
+        })
         .collect();
     assert!(keys.windows(2).all(|w| w[0] <= w[1]));
 }

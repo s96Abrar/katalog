@@ -117,7 +117,14 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
     let by_category = args.group == Group::Category;
     if by_category {
         categorize::categorize(&mut bookmarks, !args.no_model)?;
-        bookmarks.sort_by_key(|b| (b.category.clone(), b.title.to_lowercase(), b.url.clone()));
+        // Newest first; Reverse(None) sorts after every date, so undated go last.
+        bookmarks.sort_by_key(|b| {
+            (
+                b.category.clone(),
+                std::cmp::Reverse(b.added),
+                b.url.clone(),
+            )
+        });
     }
     let html = match args.format {
         Some(Format::Html) => true,
