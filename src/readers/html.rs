@@ -152,5 +152,6 @@ fn bookmark(o: &Open, flavour: &Flavour, stack: &[Option<String>]) -> Option<Boo
         folder,
         sources: vec!["html".into()],
         category: None,
+        subcategory: None,
     })
 }

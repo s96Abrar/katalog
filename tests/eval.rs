@@ -78,7 +78,7 @@ fn eval_accuracy() {
     let pending: Vec<usize> = (0..n).filter(|&i| rule[i].is_none()).collect();
 
     let e = embed::Embedder::new(download::load_files().expect("model files")).expect("embedder");
-    let cats = embed::category_vectors(&e).expect("category vectors");
+    let cats = embed::category_vectors(&e, taxonomy::CATEGORIES).expect("category vectors");
     // KATALOG_EVAL_FETCH=1 measures `--fetch` (network; public sets only).
     let descs: Vec<Option<String>> = if std::env::var_os("KATALOG_EVAL_FETCH").is_some() {
         let urls: Vec<&str> = pending.iter().map(|&i| rows[i].bm.url.as_str()).collect();
@@ -260,7 +260,7 @@ fn perf_10k() {
 
     let mut v = d.bookmarks;
     let t = Instant::now();
-    categorize(&mut v, true, false, None).expect("categorize");
+    categorize(&mut v, true, false, None, &[]).expect("categorize");
     println!(
         "categorize 10k (end-to-end, model): {:.3} s",
         t.elapsed().as_secs_f64()

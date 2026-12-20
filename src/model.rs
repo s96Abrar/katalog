@@ -14,4 +14,6 @@ pub struct Bookmark {
     pub sources: Vec<String>, // "chrome" | "firefox" | "safari" | "html"
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub category: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subcategory: Option<String>, // set only inside a user-rule category
 }

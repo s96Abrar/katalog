@@ -4,7 +4,6 @@ use candle_transformers::models::bert::{BertModel, Config};
 use tokenizers::{PaddingParams, PaddingStrategy, Tokenizer, TruncationParams};
 use url::Url;
 
-use super::taxonomy::{CATEGORIES, UNCATEGORIZED};
 use crate::model::Bookmark;
 
 /// Abstain when the best category score is below this. Calibrated in IP-11c.
@@ -63,12 +62,12 @@ pub fn pick(scores: &[f32], min_score: f32, min_margin: f32) -> Option<usize> {
     }
 }
 
-/// Per category, in `CATEGORIES` order: the `"{name}: {description}"` vector, then one
-/// vector per comma-separated description item (`"{name}: {item}"`).
-pub fn category_vectors(e: &Embedder) -> anyhow::Result<Vec<Vec<Vec<f32>>>> {
+/// Per `(name, description)` category, in order: the `"{name}: {description}"` vector,
+/// then one vector per comma-separated description item (`"{name}: {item}"`).
+pub fn category_vectors(e: &Embedder, cats: &[(&str, &str)]) -> anyhow::Result<Vec<Vec<Vec<f32>>>> {
     let mut texts = Vec::new();
     let mut counts = Vec::new();
-    for (n, d) in CATEGORIES {
+    for (n, d) in cats {
         let before = texts.len();
         texts.push(format!("{n}: {d}"));
         texts.extend(d.split(", ").map(|item| format!("{n}: {item}")));
@@ -94,20 +93,18 @@ pub fn scores(v: &[f32], cats: &[Vec<Vec<f32>>]) -> Vec<f32> {
         .collect()
 }
 
-/// Category per text: argmax of `scores`, or `Uncategorized` on abstain.
+/// Category index per text: argmax of `scores`, or `None` on abstain.
 pub fn classify(
     e: &Embedder,
     cats: &[Vec<Vec<f32>>],
     texts: &[String],
     min_score: f32,
     min_margin: f32,
-) -> anyhow::Result<Vec<&'static str>> {
+) -> anyhow::Result<Vec<Option<usize>>> {
     let vecs = e.embed_queries(texts)?;
     Ok(vecs
         .iter()
-        .map(|v| {
-            pick(&scores(v, cats), min_score, min_margin).map_or(UNCATEGORIZED, |i| CATEGORIES[i].0)
-        })
+        .map(|v| pick(&scores(v, cats), min_score, min_margin))
         .collect())
 }
 

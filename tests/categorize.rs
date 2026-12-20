@@ -91,7 +91,7 @@ fn categories_match_doc() {
 #[test]
 fn categorize_sets_rule_hits_and_fallback() {
     let mut v = vec![bm("https://docs.rs/serde"), bm("https://example.org/")];
-    categorize(&mut v, false, false, None).unwrap();
+    categorize(&mut v, false, false, None, &[]).unwrap();
     assert_eq!(v[0].category.as_deref(), Some("Development"));
     assert_eq!(v[1].category.as_deref(), Some("Uncategorized"));
 }
@@ -120,4 +120,18 @@ fn cli_no_model_categorises_fixture() {
         let want = by_domain(&b.url).unwrap_or("Uncategorized");
         assert_eq!(b.category.as_deref(), Some(want), "{}", b.url);
     }
+}
+
+#[test]
+fn user_rule_beats_built_in_rule_and_stays_flat_without_model() {
+    let rules = katalog::categorize::custom::parse(
+        r#"[{"category": "GitLab", "match": ["gitlab.com"],
+             "subcategories": {"Tools": "developer tools"}}]"#,
+    )
+    .unwrap();
+    let mut v = vec![bm("https://gitlab.com/o/r"), bm("https://docs.rs/serde")];
+    categorize(&mut v, false, false, None, &rules).unwrap();
+    assert_eq!(v[0].category.as_deref(), Some("GitLab"));
+    assert_eq!(v[0].subcategory, None);
+    assert_eq!(v[1].category.as_deref(), Some("Development"));
 }

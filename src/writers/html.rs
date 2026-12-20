@@ -23,7 +23,9 @@ pub fn write(bookmarks: &[Bookmark], by_category: bool, w: &mut impl Write) -> i
         .map(|b| {
             if by_category {
                 let cat = b.category.clone().unwrap_or_else(|| "Uncategorized".into());
-                [cat].into_iter().chain(site(&b.url)).collect()
+                // A user-rule subcategory replaces the per-site subfolder.
+                let sub = b.subcategory.clone().or_else(|| site(&b.url));
+                [cat].into_iter().chain(sub).collect()
             } else {
                 b.folder.clone()
             }
@@ -31,11 +33,15 @@ pub fn write(bookmarks: &[Bookmark], by_category: bool, w: &mut impl Write) -> i
         .collect();
     // A site gets its own subfolder only with 2+ bookmarks in the category; singles stay loose.
     let mut count: HashMap<Vec<String>, usize> = HashMap::new();
-    for p in paths.iter().filter(|p| by_category && p.len() == 2) {
-        *count.entry(p.clone()).or_default() += 1;
+    let is_site =
+        |p: &Vec<String>, b: &Bookmark| by_category && b.subcategory.is_none() && p.len() == 2;
+    for (p, b) in paths.iter().zip(bookmarks) {
+        if is_site(p, b) {
+            *count.entry(p.clone()).or_default() += 1;
+        }
     }
-    for p in paths.iter_mut() {
-        if count.get(p) == Some(&1) {
+    for (p, b) in paths.iter_mut().zip(bookmarks) {
+        if is_site(p, b) && count[&*p] == 1 {
             p.truncate(1);
         }
     }
@@ -162,5 +168,19 @@ mod tests {
         );
         assert!(!out.contains("<H3>example.org</H3>"));
         assert!(pos("<H3>Dev</H3>") < pos("example.org/x"));
+    }
+
+    #[test]
+    fn subcategory_replaces_site_folder_even_for_one_bookmark() {
+        let mut b = bm("https://github.com/a", 1);
+        b.category = Some("GitHub".into());
+        b.subcategory = Some("Skills".into());
+        let mut buf = Vec::new();
+        write(&[b], true, &mut buf).unwrap();
+        let out = String::from_utf8(buf).unwrap();
+        let pos = |s: &str| out.find(s).unwrap_or_else(|| panic!("missing {s}\n{out}"));
+        assert!(pos("<H3>GitHub</H3>") < pos("<H3>Skills</H3>"));
+        assert!(pos("<H3>Skills</H3>") < pos("github.com/a"));
+        assert!(!out.contains("<H3>github.com</H3>"));
     }
 }

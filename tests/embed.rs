@@ -65,7 +65,43 @@ fn classify_picks_expected_categories() {
     .iter()
     .map(|s| s.to_string())
     .collect();
-    let cats = category_vectors(&e).unwrap();
-    let got = classify(&e, &cats, &texts, 0.0, 0.0).unwrap();
+    let cats = category_vectors(&e, katalog::categorize::taxonomy::CATEGORIES).unwrap();
+    let got: Vec<&str> = classify(&e, &cats, &texts, 0.0, 0.0)
+        .unwrap()
+        .into_iter()
+        .map(|i| katalog::categorize::taxonomy::CATEGORIES[i.unwrap()].0)
+        .collect();
     assert_eq!(got, ["Development", "Food & Cooking"]);
+}
+
+#[test]
+#[ignore = "needs the embedding model (downloads ~133 MB on first run)"]
+fn rule_subcategories_are_picked_by_model() {
+    use katalog::categorize::{categorize, custom};
+    use katalog::model::Bookmark;
+    let rules = custom::parse(
+        r#"[{"category": "GitHub", "match": ["github.com"], "subcategories": {
+            "Skills": "agent skills, Claude Code skills, Claude plugins, MCP servers, prompts",
+            "Utilities": "command line tools, system utilities, file converters, scripts"}}]"#,
+    )
+    .unwrap();
+    let bm = |url: &str, title: &str| Bookmark {
+        url: url.into(),
+        title: title.into(),
+        ..Default::default()
+    };
+    let mut v = vec![
+        bm(
+            "https://github.com/acme/claude-skills",
+            "GitHub - acme/claude-skills: A collection of agent skills for Claude Code",
+        ),
+        bm(
+            "https://github.com/acme/fd",
+            "GitHub - acme/fd: A simple, fast command line tool to find files",
+        ),
+    ];
+    categorize(&mut v, true, false, None, &rules).unwrap();
+    let got: Vec<_> = v.iter().map(|b| b.subcategory.as_deref()).collect();
+    assert_eq!(got, [Some("Skills"), Some("Utilities")]);
+    assert!(v.iter().all(|b| b.category.as_deref() == Some("GitHub")));
 }
