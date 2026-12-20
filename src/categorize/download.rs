@@ -126,7 +126,7 @@ fn model_dir() -> Result<PathBuf> {
 }
 
 /// `$XDG_CACHE_HOME` or `$HOME/.cache` on Linux, `$HOME/Library/Caches` on macOS, then `katalog`.
-fn cache_root() -> Result<PathBuf> {
+pub(crate) fn cache_root() -> Result<PathBuf> {
     let base = if cfg!(target_os = "macos") {
         home()?.join("Library/Caches")
     } else if let Some(x) = std::env::var_os("XDG_CACHE_HOME").filter(|x| !x.is_empty()) {

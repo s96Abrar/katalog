@@ -86,7 +86,13 @@ fn default_group_categorises_by_rules_and_sorts() {
     }
     let keys: Vec<_> = got
         .iter()
-        .map(|b| (b.category.clone(), b.title.to_lowercase(), b.url.clone()))
+        .map(|b| {
+            (
+                b.category.clone(),
+                std::cmp::Reverse(b.added),
+                b.url.clone(),
+            )
+        })
         .collect();
     assert!(keys.windows(2).all(|w| w[0] <= w[1]));
 }
@@ -288,4 +294,19 @@ fn quiet_prints_nothing_on_success() {
         .assert()
         .success()
         .stderr("");
+}
+
+#[test]
+fn proxy_needs_fetch_and_a_valid_url() {
+    katalog()
+        .args(["--proxy", "socks5h://127.0.0.1:1080"])
+        .arg(fixture("chrome_export.html"))
+        .assert()
+        .code(2);
+    katalog()
+        .args(["--fetch", "--proxy", "ftp://x"])
+        .arg(fixture("chrome_export.html"))
+        .assert()
+        .code(1)
+        .stderr(predicates::str::contains("--proxy ftp://x"));
 }

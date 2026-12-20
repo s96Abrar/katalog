@@ -75,7 +75,7 @@ Method, history, rejected options and remaining errors: `docs/research/categoris
 
 ## 6. Data, privacy and security
 
-- Bookmarks never leave the machine; the only outbound request is the HTTPS-only model download from huggingface.co.
+- Bookmarks never leave the machine; the only outbound request is the HTTPS-only model download from huggingface.co. Exception, opt-in only: `--fetch` requests the head of each rule-less page (`categorize/fetch.rs`, ADR-13): query string removed, private hosts refused.
 - Inputs are read once and never modified. `places.sqlite` is copied to a temp dir first. Safari's plist needs Full Disk Access; without it katalog fails with a hint.
 - Output goes to a temp file next to the target, then is renamed into place. No overwrite without `--force`; refuses when the output is an input.
 - Model files: pinned revision; size + SHA-256 checked on every load. A mismatch triggers one re-download; a second failure stops the run.

@@ -23,7 +23,7 @@ Last updated: 2026-12-07
 | NFR-SEC-2 | F-01 | §4, §6 | IP-03–07 | malformed/depth tests per reader; take()-limited reads | Done |
 | NFR-SEC-3 | — | §8 | IP-01, IP-13 | ci.yml (deny job, weekly), dependabot.yml, SHA-pinned actions; cargo deny ok locally | Done |
 | NFR-DATA-1 | F-01 | §6 | IP-03b, IP-06 | refusal tests; sqlite temp copy + defensive mode | Done |
-| NFR-PRIV-1 | — | §9 | all | code review; no network except model download | Done |
+| NFR-PRIV-1 | — | §9 | all | code review; no network except model download, or opt-in `--fetch` (ADR-13) | Done |
 | NFR-UX-1 | — | Design brief | IP-01, IP-12 | tests/cli.rs; design brief summary/hints | Done |
 | NFR-PERF-1 | — | §10 | IP-11c | status.md: dedupe 10k 0.007 s, categorise 10k 39.5 s | Done |
 | NFR-PORT-1 | — | §8 | IP-13, IP-14 | release.yml dry run run 47688829273: 4/4 targets green, Linux static check passed; macOS artifact smoke-tested | Done |
